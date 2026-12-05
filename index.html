@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2733">
+<meta name="description" content="Com'On — communiquer avec des pictogrammes et une voix de synthèse.">
+<title>Com'On</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27%231C9C4D%27/%3E%3Crect x=%275%27 y=%278%27 width=%2722%27 height=%2714%27 rx=%274%27 fill=%27white%27/%3E%3Cpath d=%27M10 22 L10 27 L15.5 22 Z%27 fill=%27white%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ===== Marque : on doit voir d'un coup d'œil quelle application on utilise ===== -->
+<div class="appbar">
+  <span class="marque" aria-hidden="true">
+    <svg viewBox="0 0 32 32" width="28" height="28" focusable="false">
+      <defs>
+        <linearGradient id="marque-fond" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#1C9C4D"/>
+          <stop offset="1" stop-color="#52C6EA"/>
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill="url(#marque-fond)"/>
+      <!-- une bulle de parole… -->
+      <rect x="5" y="8" width="22" height="14" rx="4" fill="#fff"/>
+      <path d="M10 22 L10 27 L15.5 22 Z" fill="#fff"/>
+      <!-- …remplie de pictogrammes, aux couleurs de l'application -->
+      <rect x="8.5"   y="13" width="4.5" height="4.5" rx="1.2" fill="#1C9C4D"/>
+      <rect x="13.75" y="13" width="4.5" height="4.5" rx="1.2" fill="#F7A834"/>
+      <rect x="19"    y="13" width="4.5" height="4.5" rx="1.2" fill="#52C6EA"/>
+    </svg>
+  </span>
+  <span class="marque-texte">Com'On<small>parler avec des images</small></span>
+  <button type="button" class="btn-theme" id="btn-theme" aria-label="Passer en thème clair">
+    <svg id="icone-soleil" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="4.6" fill="currentColor"/>
+      <path d="M12 1.6v3.1M12 19.3v3.1M1.6 12h3.1M19.3 12h3.1M4.7 4.7l2.2 2.2M17.1 17.1l2.2 2.2M19.3 4.7l-2.2 2.2M6.9 17.1l-2.2 2.2"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <svg id="icone-lune" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false" hidden>
+      <path d="M20.5 15.2A9 9 0 0 1 8.8 3.5a9 9 0 1 0 11.7 11.7Z" fill="currentColor"/>
+    </svg>
+  </button>
+</div>
+
+<!-- ===== Barre de phrase : ce qu'on est en train de dire ===== -->
+<header class="barre-phrase">
+  <div class="phrase" id="phrase" role="list" aria-label="Message en cours">
+    <p class="phrase-vide" id="phrase-vide">Appuie sur une image pour commencer</p>
+  </div>
+  <div class="actions-phrase">
+    <button type="button" id="btn-dire" class="btn btn-dire" aria-label="Dire le message à voix haute">
+      <span class="ic" aria-hidden="true">▶</span><span class="lbl">Dire</span>
+    </button>
+    <button type="button" id="btn-traduire" class="btn btn-trad" hidden>
+      <span class="ic" aria-hidden="true">▶</span><span class="lbl" id="lbl-traduire"></span>
+    </button>
+    <button type="button" id="btn-retirer" class="btn btn-sec" aria-label="Retirer le dernier mot">
+      <span class="ic" aria-hidden="true">⌫</span>
+    </button>
+    <button type="button" id="btn-vider" class="btn btn-sec" aria-label="Effacer tout le message">
+      <span class="ic" aria-hidden="true">✕</span>
+    </button>
+  </div>
+</header>
+
+<!-- ===== Le message traduit, en grand, pour le montrer à l'autre personne ===== -->
+<button type="button" class="bandeau-trad" id="bandeau-trad" hidden>
+  <span class="bandeau-langue" id="bandeau-langue"></span>
+  <span class="bandeau-texte" id="bandeau-texte"></span>
+</button>
+
+<!-- ===== Plateau : le tableau de pictogrammes en cours ===== -->
+<main class="plateau">
+  <div class="barre-fil">
+    <button type="button" class="btn-fil" id="btn-accueil" aria-label="Revenir à l'accueil">⌂</button>
+    <div class="fil" id="fil" aria-label="Où tu es"></div>
+    <button type="button" class="btn-fil btn-langue" id="btn-ouvrir-langue" aria-label="Choisir une deuxième langue">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false" id="icone-globe">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+        <ellipse cx="12" cy="12" rx="4" ry="9" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M3.5 9h17M3.5 15h17" fill="none" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <span class="code-langue" id="code-langue" hidden></span>
+    </button>
+    <button type="button" class="btn-fil" id="btn-ouvrir-reglages" aria-label="Réglages">⚙</button>
+  </div>
+  <div class="grille" id="grille" role="group" aria-label="Pictogrammes"></div>
+  <p class="credit">
+    Pictogrammes : Sergio Palao pour <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>,
+    gouvernement d'Aragon, licence CC BY-NC-SA.
+  </p>
+
+  <!-- Mention d'écran, reprise de Pictool : un prénom et une fonction,
+       sans adresse de contact et sans nom d'établissement. -->
+  <footer class="appfoot">
+    <p class="appfoot-what">
+      <strong>Com'On</strong> — application libre d'accès, pour les professionnels
+      comme pour les familles, pour se faire comprendre au quotidien.
+    </p>
+    <p class="appfoot-who">
+      Conçu par Julien, éducateur spécialisé — développé avec l'assistance de
+      Claude (Anthropic).
+    </p>
+  </footer>
+</main>
+
+<!-- ===== Noyau : toujours accessible, au pouce ===== -->
+<nav class="noyau" id="noyau" aria-label="Mots toujours disponibles"></nav>
+
+<!-- ===== Réglages ===== -->
+<dialog class="panneau" id="reglages" aria-label="Réglages">
+  <h2>Réglages</h2>
+
+  <label class="champ">
+    <span>Voix</span>
+    <select id="choix-voix"></select>
+  </label>
+
+  <label class="champ">
+    <span>Vitesse — <output id="val-vitesse">1,0</output></span>
+    <input type="range" id="vitesse" min="0.5" max="1.5" step="0.1" value="1">
+  </label>
+
+  <label class="champ champ-ligne">
+    <input type="checkbox" id="dire-au-toucher" checked>
+    <span>Dire chaque mot quand on appuie</span>
+  </label>
+
+  <label class="champ">
+    <span>Taille des images</span>
+    <select id="taille">
+      <option value="petit">Petites — plus de choix</option>
+      <option value="moyen" selected>Moyennes</option>
+      <option value="grand">Grandes — plus faciles à viser</option>
+    </select>
+  </label>
+
+  <p class="note" id="note-voix"></p>
+
+  <div class="actions-reglages">
+    <button type="button" class="btn btn-sec" id="btn-vie-privee">Vie privée</button>
+    <button type="button" class="btn btn-dire" id="btn-fermer-reglages">Fermer</button>
+  </div>
+</dialog>
+
+<!-- ===== Deuxième langue ===== -->
+<dialog class="panneau" id="panneau-langue" aria-label="Deuxième langue">
+  <h2>Parler dans une autre langue</h2>
+  <p class="intro">
+    Choisis une langue : un bouton apparaîtra à côté de « Dire ». Il affiche ton
+    message en grand dans cette langue et le prononce, pour que tu puisses tourner
+    l'écran vers la personne en face.
+  </p>
+
+  <label class="champ">
+    <span>Langue</span>
+    <select id="choix-langue"></select>
+  </label>
+
+  <label class="champ champ-ligne">
+    <input type="checkbox" id="trad-etiquettes">
+    <span>Écrire aussi les mots sous les pictos dans cette langue</span>
+  </label>
+
+  <p class="note" id="note-langue"></p>
+  <p class="note-douce">
+    Les mots viennent d'ARASAAC, qui nomme chaque dessin dans chaque langue.
+    Rien de ce que tu dis n'est envoyé à un traducteur. Les mots proposés sont
+    parfois approximatifs : vérifie-les avant un échange important.
+  </p>
+
+  <div class="actions-reglages">
+    <button type="button" class="btn btn-dire" id="btn-fermer-langue">Fermer</button>
+  </div>
+</dialog>
+
+<!-- ===== Ajouter un mot à soi ===== -->
+<dialog class="panneau" id="ajouter" aria-label="Ajouter un mot">
+  <h2>Ajouter un mot</h2>
+
+  <div class="onglets" role="tablist">
+    <button type="button" class="onglet actif" id="onglet-picto" data-vue="picto" role="tab" aria-selected="true">Un pictogramme</button>
+    <button type="button" class="onglet" id="onglet-photo" data-vue="photo" role="tab" aria-selected="false">Une photo</button>
+  </div>
+
+  <section id="vue-picto">
+    <form id="form-cherche">
+      <label class="champ">
+        <span>Chercher dans ARASAAC</span>
+        <div class="ligne-cherche">
+          <input type="search" id="mot-cherche" placeholder="pain, voiture, content…" autocomplete="off" enterkeyhint="search">
+          <button type="submit" class="btn btn-dire">Chercher</button>
+        </div>
+      </label>
+    </form>
+    <p class="note" id="note-cherche"></p>
+    <div class="resultats" id="resultats"></div>
+  </section>
+
+  <section id="vue-photo" hidden>
+    <p class="note-rgpd">
+      La photo reste <strong>sur cet appareil</strong>. Elle n'est envoyée nulle part,
+      ni à ARASAAC ni ailleurs. Pense à demander l'accord de la personne photographiée.
+    </p>
+    <label class="champ">
+      <span>Le mot à dire</span>
+      <input type="text" id="mot-photo" placeholder="maman, ma maison, Mehdi…" autocomplete="off">
+    </label>
+    <input type="file" id="fichier-photo" accept="image/*" hidden>
+    <button type="button" class="btn btn-dire btn-large" id="btn-choisir-photo">Choisir une photo</button>
+    <p class="note" id="note-photo"></p>
+  </section>
+
+  <div class="mes-ajouts" id="mes-ajouts" hidden>
+    <h3>Déjà ajoutés</h3>
+    <div class="liste-ajouts" id="liste-ajouts"></div>
+  </div>
+
+  <div class="actions-reglages">
+    <button type="button" class="btn btn-dire" id="btn-fermer-ajouter">Fermer</button>
+  </div>
+</dialog>
+
+<!-- ===== Vie privée ===== -->
+<dialog class="panneau" id="vie-privee" aria-label="Vie privée">
+  <h2>Vie privée</h2>
+  <p>Com'On <strong>ne crée aucun compte</strong> et <strong>n'envoie rien sur Internet</strong> à ton sujet.</p>
+  <p>Ce que tu dis avec l'application reste sur ton appareil. Tes réglages (voix, vitesse, langue)
+     sont enregistrés dans ton navigateur, et nulle part ailleurs.</p>
+  <p><strong>Les photos que tu ajoutes ne quittent jamais l'appareil.</strong> Elles sont rangées
+     dans la mémoire du navigateur. Effacer les données du site les supprime définitivement.</p>
+  <p>La voix est celle de ton appareil : <strong>aucun son ne part sur Internet</strong>.</p>
+  <p>Les images viennent d'ARASAAC (gouvernement d'Aragon). Ton appareil les télécharge directement :
+     ces demandes ne contiennent <strong>que des mots de vocabulaire</strong>, jamais qui tu es ni ce que tu dis.</p>
+  <p>La traduction se fait avec les mots qu'ARASAAC attache à chaque dessin :
+     <strong>aucune phrase n'est envoyée à un service de traduction</strong>.</p>
+  <p>Aucun cookie, aucune mesure d'audience, aucun traceur.</p>
+  <div class="actions-reglages">
+    <button type="button" class="btn btn-dire" id="btn-fermer-vie-privee">Fermer</button>
+  </div>
+</dialog>
+
+<script src="js/arasaac.js"></script>
+<script src="js/voix.js"></script>
+<script src="js/traduction.js"></script>
+<script src="js/perso.js"></script>
+<script src="js/tableaux.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

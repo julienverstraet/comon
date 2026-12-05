@@ -1,0 +1,16 @@
+# Windows
+Thumbs.db
+desktop.ini
+
+# éditeurs
+.vscode/
+.idea/
+*.swp
+
+# Rien de personnel ne doit partir sur GitHub.
+photos/
+*.local.*
+
+# Notes de travail : elles décrivent le contexte de l'IME (supports internes,
+# plan de déploiement). Utiles en local, pas destinées à être publiées.
+CLAUDE.md

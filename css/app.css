@@ -1,0 +1,795 @@
+/* ===========================================================
+   Com'On — feuille de style
+   Pensée pour le mobile d'abord : grandes cibles, fort contraste,
+   noyau accessible au pouce, aucune animation inutile.
+   =========================================================== */
+
+:root {
+  /* Code couleur repris des TLA de l'IME (clé de Fitzgerald),
+     pour que les jeunes retrouvent leurs repères papier. */
+  --personne:   #FFE27A;   /* je, tu, les gens      */
+  --verbe:      #6EDC94;   /* actions principales   */
+  --verbe-pale: #C9EBD3;   /* actions secondaires   */
+  --nom:        #FFFFFF;   /* objets, descripteurs  */
+  --question:   #52C6EA;   /* qui, quoi, où         */
+  --outil:      #F7A834;   /* mots-outils           */
+  --oui:        #1C9C4D;
+  --non:        #D8323C;
+
+  --fond:       #1D2733;
+  --plateau:    #2B3847;
+  --case-trait: #16202B;
+  --texte:      #10171F;
+
+  --rayon: 14px;
+  --case-min: 96px;          /* taille « moyen », ajustée par JS */
+  --gap: 8px;
+
+  --h-phrase: 104px;
+  --h-noyau: 84px;
+
+  /* encoches iPhone / barres système */
+  --safe-haut:  env(safe-area-inset-top, 0px);
+  --safe-bas:   env(safe-area-inset-bottom, 0px);
+  --safe-gauche:env(safe-area-inset-left, 0px);
+  --safe-droite:env(safe-area-inset-right, 0px);
+  /* ---- Interface : ces couleurs-là changent avec le thème ----
+     Les couleurs des pictogrammes (ci-dessus) n'en font pas partie :
+     elles sont identiques en clair et en sombre, parce que les jeunes
+     s'en servent comme repère. */
+  --ui-texte:            #F2F6FA;
+  --ui-texte-doux:       #A9BCD2;
+  --ui-texte-faible:     #8FA3BA;
+  --ui-texte-fort:       #C2D2E3;
+  --ui-bord:             #3A4A5E;
+  --ui-bouton:           #42546B;
+  --ui-bouton-bord:      #55687F;
+  --ui-bouton-bord-fort: #8FA8C4;
+  --ui-note:             #FFC56B;
+  --ui-focus:            #FFD400;
+  --voile:               rgba(0, 0, 0, .6);
+
+  --trad-fond:           #22425A;
+  --trad-doux:           #9EC9E4;
+  --trad-bouton:         #2A7FA8;
+  --trad-bouton-bord:    #7FC3E2;
+
+  --ajout-bord:          #7E93AC;
+  --rgpd-fond:           #1E4430;
+  --rgpd-texte:          #CDEBD9;
+  --retirer-fond:        #4A2626;
+  --retirer-bord:        #8A4A4A;
+  --retirer-texte:       #FFC9C9;
+  --dire-actif:          #0E7A39;
+
+  /* texte posé sur une couleur vive (vert « Dire », bleu traduction) */
+  --sur-couleur:         #FFFFFF;
+  /* deuxième ligne sous un picto : la case garde sa couleur, donc ce
+     gris foncé convient aux deux thèmes */
+  --mot-trad-texte:      #3F5468;
+
+  color-scheme: dark;
+}
+
+/* ---------- Thème clair ----------
+   On ne touche qu'à l'interface. Les cases gardent exactement les mêmes
+   couleurs, sinon les repères construits sur le papier ne tiennent plus. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="sombre"]) {
+    --fond:                #EEF2F6;
+    --plateau:             #FFFFFF;
+    --ui-texte:            #16202B;
+    --ui-texte-doux:       #51637A;
+    --ui-texte-faible:     #64788E;
+    --ui-texte-fort:       #22303F;
+    --ui-bord:             #C8D4E0;
+    --ui-bouton:           #DCE5EE;
+    --ui-bouton-bord:      #AFC0D0;
+    --ui-bouton-bord-fort: #7A8FA6;
+    --ui-note:             #8A5200;
+    --voile:               rgba(0, 0, 0, .35);
+    --trad-fond:           #D9E9F6;
+    --trad-doux:           #275F84;
+    --ajout-bord:          #94A8BC;
+    --rgpd-fond:           #E2F4E9;
+    --rgpd-texte:          #17502F;
+    --retirer-fond:        #FBE6E6;
+    --retirer-bord:        #D29A9A;
+    --retirer-texte:       #8C2020;
+    color-scheme: light;
+  }
+}
+
+/* choix explicite de l'utilisateur : il l'emporte sur celui du système */
+:root[data-theme="clair"] {
+  --fond:                #EEF2F6;
+  --plateau:             #FFFFFF;
+  --ui-texte:            #16202B;
+  --ui-texte-doux:       #51637A;
+  --ui-texte-faible:     #64788E;
+  --ui-texte-fort:       #22303F;
+  --ui-bord:             #C8D4E0;
+  --ui-bouton:           #DCE5EE;
+  --ui-bouton-bord:      #AFC0D0;
+  --ui-bouton-bord-fort: #7A8FA6;
+  --ui-note:             #8A5200;
+  --voile:               rgba(0, 0, 0, .35);
+  --trad-fond:           #D9E9F6;
+  --trad-doux:           #275F84;
+  --ajout-bord:          #94A8BC;
+  --rgpd-fond:           #E2F4E9;
+  --rgpd-texte:          #17502F;
+  --retirer-fond:        #FBE6E6;
+  --retirer-bord:        #D29A9A;
+  --retirer-texte:       #8C2020;
+  color-scheme: light;
+}
+
+html[data-taille="petit"] { --case-min: 76px; }
+html[data-taille="grand"] { --case-min: 132px; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overscroll-behavior: none;          /* pas de « pull to refresh » involontaire */
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--fond);
+  color: var(--ui-texte);
+  font-family: "Luciole", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.3;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ---------- Barre de phrase ---------- */
+
+.barre-phrase {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: stretch;
+  gap: var(--gap);
+  min-height: var(--h-phrase);
+  padding: 8px calc(8px + var(--safe-droite)) 8px calc(8px + var(--safe-gauche));
+  background: var(--fond);
+  border-bottom: 2px solid var(--ui-bord);
+}
+
+.phrase {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  background: var(--plateau);
+  border-radius: var(--rayon);
+  padding: 6px;
+}
+
+.phrase::-webkit-scrollbar { height: 5px; }
+.phrase::-webkit-scrollbar-thumb { background: var(--ui-bouton-bord); border-radius: 3px; }
+
+.phrase-vide {
+  margin: 0 auto;
+  padding: 0 10px;
+  color: var(--ui-texte-faible);
+  font-size: 15px;
+  text-align: center;
+}
+
+.mot-phrase {
+  flex: 0 0 auto;
+  width: 74px;
+  background: var(--nom);
+  border: 2px solid var(--case-trait);
+  border-radius: 10px;
+  padding: 3px;
+  cursor: pointer;
+}
+
+.mot-phrase img { display: block; width: 100%; height: 48px; object-fit: contain; }
+
+.mot-phrase span {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--texte);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions-phrase { display: flex; align-items: stretch; gap: 6px; }
+
+/* ---------- Boutons ---------- */
+
+.btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 60px;
+  min-height: 60px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--rayon);
+  font: inherit;
+  font-weight: 700;
+  color: var(--ui-texte);
+  background: var(--ui-bouton);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn .ic { font-size: 22px; line-height: 1; }
+.btn .lbl { font-size: 13px; }
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: .4; cursor: default; }
+
+.btn-dire { background: var(--oui); color: var(--sur-couleur); min-width: 84px; }
+.btn-dire.parle { background: var(--dire-actif); }
+.btn-sec { background: var(--ui-bouton); }
+
+.barre-fil {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--gap);
+}
+
+.btn-fil {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border: 2px solid var(--ui-bouton-bord);
+  border-radius: 12px;
+  background: var(--ui-bouton);
+  color: var(--ui-texte);
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn-fil:active { transform: scale(0.95); }
+
+/* ---------- Plateau ---------- */
+
+.plateau {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--gap) calc(var(--gap) + var(--safe-droite))
+           calc(var(--h-noyau) + 44px + var(--safe-bas))
+           calc(var(--gap) + var(--safe-gauche));
+}
+
+.fil {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--ui-texte-doux);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.fil .ici { color: var(--ui-texte); }
+.fil .sep { opacity: .5; }
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--case-min), 1fr));
+  gap: var(--gap);
+}
+
+/* ---------- Une case ---------- */
+
+.case {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  aspect-ratio: 1 / 1.12;
+  padding: 6px 4px 4px;
+  border: 3px solid var(--case-trait);
+  border-radius: var(--rayon);
+  background: var(--nom);
+  color: var(--texte);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  overflow: hidden;
+}
+
+.case:active { transform: scale(0.97); }
+.case:focus-visible { outline: 4px solid var(--ui-focus); outline-offset: 2px; }
+
+.case img {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.case .mot {
+  width: 100%;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+html[data-taille="petit"] .case .mot { font-size: 13px; }
+html[data-taille="grand"] .case .mot { font-size: 18px; }
+
+/* couleurs par nature de mot */
+.case[data-type="personne"]   { background: var(--personne); }
+.case[data-type="verbe"]      { background: var(--verbe); }
+.case[data-type="action"]     { background: var(--verbe-pale); }
+.case[data-type="nom"]        { background: var(--nom); }
+.case[data-type="question"]   { background: var(--question); }
+.case[data-type="outil"]      { background: var(--outil); }
+.case[data-type="oui"]        { background: var(--nom); border-color: var(--oui); }
+.case[data-type="non"]        { background: var(--nom); border-color: var(--non); }
+
+/* une case qui ouvre une suite d'idées : coin corné, comme un dossier */
+.case[data-suite="oui"]::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 26px;
+  height: 18px;
+  background: var(--case-trait);
+  border-radius: 0 0 10px 0;
+}
+
+.case[data-suite="oui"]::before {
+  content: "›";
+  position: absolute;
+  top: -5px;
+  left: 6px;
+  z-index: 1;
+  color: #FFF;
+  font-size: 20px;
+  font-weight: 700;
+  transform: rotate(90deg);
+}
+
+/* ---------- Noyau (barre du bas) ---------- */
+
+.noyau {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  gap: 4px;
+  height: calc(var(--h-noyau) + var(--safe-bas));
+  padding: 6px calc(6px + var(--safe-droite)) calc(6px + var(--safe-bas)) calc(6px + var(--safe-gauche));
+  background: var(--fond);
+  border-top: 2px solid var(--ui-bord);
+  overflow-x: hidden;
+}
+
+.noyau .case {
+  flex: 1 1 0;          /* elles se partagent la largeur : tout reste visible */
+  min-width: 0;
+  aspect-ratio: auto;
+  border-width: 2px;
+  padding: 3px 1px;
+}
+
+.noyau .case .mot { font-size: 11px; line-height: 1.1; }
+.noyau .case img { height: 30px; flex: 0 0 auto; }
+
+.noyau .nav-case { background: var(--ui-bouton); color: var(--ui-texte); border-color: var(--case-trait); }
+.noyau .nav-case .ic { font-size: 26px; line-height: 1; }
+
+/* ---------- Crédit ---------- */
+
+.credit {
+  margin: 20px 4px 0;
+  color: var(--ui-texte-faible);
+  font-size: 12px;
+  text-align: center;
+}
+
+.credit a { color: var(--ui-texte-faible); }
+
+/* ---------- Réglages ---------- */
+
+.panneau {
+  width: min(460px, 92vw);
+  padding: 20px;
+  border: none;
+  border-radius: 18px;
+  background: var(--plateau);
+  color: var(--ui-texte);
+}
+
+.panneau::backdrop { background: var(--voile); }
+.panneau h2 { margin: 0 0 16px; font-size: 21px; }
+.panneau p { font-size: 15px; line-height: 1.45; }
+
+.champ { display: block; margin-bottom: 18px; font-weight: 700; }
+.champ > span { display: block; margin-bottom: 6px; }
+
+.champ select,
+.champ input[type="range"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px;
+  border: 2px solid var(--ui-bouton-bord);
+  border-radius: 10px;
+  background: var(--fond);
+  color: var(--ui-texte);
+  font: inherit;
+}
+
+.champ input[type="range"] { padding: 0; border: none; }
+
+.champ-ligne { display: flex; align-items: center; gap: 12px; }
+.champ-ligne input { width: 26px; height: 26px; flex: 0 0 auto; }
+.champ-ligne span { margin: 0; }
+
+.note { color: var(--ui-note); font-size: 14px; min-height: 1px; }
+.actions-reglages { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+
+/* ---------- Écrans larges ---------- */
+
+@media (min-width: 760px) {
+  body { font-size: 18px; }
+  :root { --case-min: 124px; --gap: 10px; }
+  html[data-taille="petit"] { --case-min: 96px; }
+  html[data-taille="grand"] { --case-min: 170px; }
+  .mot-phrase { width: 92px; }
+  .mot-phrase img { height: 58px; }
+}
+
+/* ---------- Préférences système ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  .case:active, .btn:active { transform: none; }
+}
+
+@media (prefers-contrast: more) {
+  .case { border-width: 4px; }
+}
+
+/* ---------- Téléphones étroits ---------- */
+
+@media (max-width: 480px) {
+  /* on rend de la place à la phrase : c'est elle qu'on doit pouvoir relire */
+  .btn { min-width: 50px; padding: 8px 6px; }
+  .btn-dire { min-width: 66px; }
+  .btn .lbl { font-size: 12px; }
+  .mot-phrase { width: 58px; }
+  .mot-phrase img { height: 38px; }
+  .mot-phrase span { font-size: 11px; }
+}
+
+/* ---------- Marque ---------- */
+
+.appbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: calc(7px + var(--safe-haut)) calc(10px + var(--safe-droite)) 5px calc(10px + var(--safe-gauche));
+  background: var(--fond);
+}
+
+.marque { flex: 0 0 auto; display: flex; }
+.marque svg { display: block; }
+
+.marque-texte {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -.01em;
+}
+
+.marque-texte small {
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--ui-texte-faible);
+  letter-spacing: 0;
+}
+
+/* ---------- Qui développe, et dans quel but ---------- */
+
+.appfoot {
+  margin: 14px 4px 0;
+  color: var(--ui-texte-faible);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.appfoot p { margin: 0 0 4px; }
+.appfoot strong { color: var(--ui-texte-fort); font-weight: 700; }
+
+/* Téléphone tenu à l'horizontale : l'écran est très bas, chaque pixel compte.
+   La marque s'efface, le reste ne bouge pas. */
+@media (max-height: 460px) {
+  .appbar { display: none; }
+  .barre-phrase { padding-top: calc(8px + var(--safe-haut)); }
+}
+
+/* ---------- Deuxième langue ---------- */
+
+.btn-trad { background: var(--trad-bouton); color: var(--sur-couleur); }
+.btn-trad .lbl { font-size: 13px; letter-spacing: .03em; }
+
+/* Le message traduit, en grand : on tourne l'écran vers l'autre personne.
+   Appuyer dessus le redit. */
+.bandeau-trad {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 9px calc(14px + var(--safe-droite)) 11px calc(14px + var(--safe-gauche));
+  border: none;
+  border-bottom: 2px solid var(--ui-bord);
+  background: var(--trad-fond);
+  color: var(--ui-texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bandeau-langue {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--trad-doux);
+  letter-spacing: .02em;
+}
+
+.bandeau-texte {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* le mot traduit, sous le mot français, sur chaque case */
+.mot-trad {
+  display: block;
+  width: 100%;
+  margin-top: 1px;
+  color: var(--mot-trad-texte);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+html[data-taille="petit"] .mot-trad { font-size: 11px; }
+html[data-taille="grand"] .mot-trad { font-size: 15px; }
+.noyau .mot-trad { font-size: 10px; }
+
+/* ---------- Case « Ajouter » ---------- */
+
+.case-ajout {
+  justify-content: center;
+  gap: 2px;
+  background: var(--ui-bouton);
+  border-style: dashed;
+  border-color: var(--ajout-bord);
+  color: var(--ui-texte);
+}
+
+.case-ajout .plus { font-size: 40px; font-weight: 700; line-height: 1; }
+.case-ajout .mot { color: var(--ui-texte); }
+
+/* ---------- Panneaux : compléments ---------- */
+
+.panneau { max-height: 82vh; overflow-y: auto; padding-bottom: 24px; }
+.panneau h3 { margin: 18px 0 8px; font-size: 16px; }
+
+.separateur {
+  margin: 20px 0;
+  border: none;
+  border-top: 1px solid var(--ui-bouton-bord);
+}
+
+.note-douce {
+  margin: -8px 0 4px;
+  color: var(--ui-texte-doux);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.note-rgpd {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--rgpd-fond);
+  color: var(--rgpd-texte);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.champ input[type="text"],
+.champ input[type="search"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px;
+  border: 2px solid var(--ui-bouton-bord);
+  border-radius: 10px;
+  background: var(--fond);
+  color: var(--ui-texte);
+  font: inherit;
+}
+
+.btn-large { width: 100%; }
+
+/* ---------- Onglets du panneau d'ajout ---------- */
+
+.onglets { display: flex; gap: 6px; margin-bottom: 18px; }
+
+.onglet {
+  flex: 1;
+  min-height: 46px;
+  padding: 10px;
+  border: 2px solid var(--ui-bouton-bord);
+  border-radius: 10px;
+  background: var(--fond);
+  color: var(--ui-texte);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.onglet.actif { background: var(--ui-bouton); border-color: var(--ui-bouton-bord-fort); }
+
+/* ---------- Recherche de pictogrammes ---------- */
+
+.ligne-cherche { display: flex; gap: 8px; }
+.ligne-cherche input { flex: 1; min-width: 0; }
+.ligne-cherche .btn { flex: 0 0 auto; }
+
+.resultats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.resultat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 3px;
+  border: 2px solid var(--case-trait);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--texte);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.resultat img { width: 100%; height: 58px; object-fit: contain; }
+.resultat span { overflow-wrap: anywhere; text-align: center; }
+.resultat:active { transform: scale(0.96); }
+
+/* ---------- Ce qu'on a déjà ajouté ---------- */
+
+.liste-ajouts { display: flex; flex-direction: column; gap: 6px; }
+
+.ajout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--fond);
+}
+
+.ajout img {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 6px;
+}
+
+.ajout span { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+.btn-retirer-ajout {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--retirer-bord);
+  border-radius: 10px;
+  background: var(--retirer-fond);
+  color: var(--retirer-texte);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* ---------- Masquage ---------- */
+
+/* Nos règles de mise en page (`display: flex`, `display: block`…) ont la
+   même spécificité que `[hidden]` et passent après : sans cette ligne,
+   un élément masqué par `hidden` resterait visible. */
+[hidden] { display: none !important; }
+
+/* ---------- Bouton de la deuxième langue ---------- */
+
+.btn-fil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-langue.actif {
+  background: var(--trad-bouton);
+  border-color: var(--trad-bouton-bord);
+}
+
+.code-langue {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.intro {
+  margin: -6px 0 18px;
+  color: var(--ui-texte-doux);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- Bascule clair / sombre ---------- */
+
+.btn-theme {
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--ui-bouton-bord);
+  border-radius: 12px;
+  background: var(--ui-bouton);
+  color: var(--ui-texte);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn-theme:active { transform: scale(0.95); }

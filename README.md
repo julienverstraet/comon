@@ -1,0 +1,148 @@
+# Com'On
+
+Une application de **communication alternative et améliorée (CAA)** qui marche dans un
+navigateur, sur téléphone comme sur ordinateur, **sans rien installer et sans créer de compte**.
+
+On appuie sur des images, l'application lit le message à voix haute.
+
+## À quoi ça sert
+
+Permettre à une personne qui a du mal à parler de **se faire comprendre**.
+
+Pas besoin de faire une belle phrase : « manger · frites · encore » suffit à dire ce qu'on veut.
+Les phrases complètes restent possibles, mais c'est l'idée qui compte.
+
+## Comment ça marche
+
+Appuyer sur une image fait deux choses à la fois :
+
+1. le mot est **dit** et s'ajoute au message, en haut ;
+2. si l'image a un **coin corné**, elle **ouvre la suite des idées** qui en découlent.
+
+Par exemple : `je veux` → `manger` → `frites`. On avance d'idée en idée.
+
+En bas de l'écran, une barre qui ne change jamais : **Retour, oui, non, encore, fini, aide-moi**.
+Ce sont les mots dont on a besoin tout le temps, toujours au même endroit, sous le pouce.
+
+## Clair ou sombre
+
+Le bouton en haut à droite bascule entre le thème clair et le thème sombre.
+Au premier lancement, l'application suit le réglage du téléphone ; dès que tu
+appuies sur le bouton, ton choix est retenu.
+
+**Les couleurs des pictogrammes ne changent jamais** : jaune pour les personnes,
+vert pour les verbes, orange pour les mots-outils. Ce sont les mêmes repères que
+sur les tableaux papier, dans les deux thèmes.
+
+## Parler dans une autre langue
+
+Dans les réglages, choisis une **deuxième langue**. Un bouton apparaît alors à côté
+de « Dire » : il affiche le message en grand dans cette langue et le prononce, pour
+que tu puisses tourner l'écran vers la personne en face.
+
+Tu peux aussi faire écrire le mot étranger **sous** le mot français sur chaque picto.
+Les deux restent affichés : le jeune lit sa langue, l'adulte qui l'accompagne lit le français.
+
+Il n'y a **aucun traducteur en ligne** là-dedans. ARASAAC nomme déjà chaque dessin dans
+chaque langue : on demande simplement le nom du même dessin. Rien de ce que tu dis ne
+sort de l'appareil. Les mots sont parfois approximatifs — vérifie avant un échange important.
+
+Si l'appareil n'a pas de voix pour cette langue, le message s'affiche quand même en grand.
+
+## Ajouter ses propres mots et ses photos
+
+Le tableau **« à moi »**, sur l'accueil, contient ce que tu ajoutes toi-même :
+
+- **un pictogramme ARASAAC** : tu cherches un mot, tu appuies sur le dessin ;
+- **une photo** : la maison du jeune, son éducateur, un objet précis de l'atelier.
+
+La photo est réduite puis rangée dans la mémoire du navigateur. **Elle ne part nulle part.**
+Pense à demander l'accord de la personne photographiée.
+
+Pour retirer un ajout, rouvre « Ajouter » : la liste « Déjà ajoutés » est en bas.
+
+## Vie privée
+
+- **Aucun compte, aucun serveur, aucun cookie, aucune mesure d'audience.**
+- Les réglages (voix, vitesse) restent dans le navigateur de l'appareil.
+- La voix est celle de l'appareil : **aucun son ne part sur Internet**.
+- Les images viennent d'ARASAAC. L'appareil les télécharge directement : ces demandes ne
+  contiennent **que des mots de vocabulaire**, jamais qui vous êtes ni ce que vous dites.
+
+## Essayer
+
+Le plus simple, et le plus fidèle à la version en ligne :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\serve.ps1
+```
+
+puis ouvrir http://localhost:8100/
+
+Ouvrir `index.html` par double-clic marche aussi, à une réserve près : les
+navigateurs refusent le stockage des photos sur une page ouverte depuis un
+fichier (`file://`). L'ajout de photos est alors désactivé, et l'application
+le dit clairement. Tout le reste — pictogrammes, voix, traduction — fonctionne.
+
+## Changer le vocabulaire
+
+Tout est dans **`js/tableaux.js`**, et seulement là. Une case s'écrit :
+
+```js
+c('manger', 2349, 'verbe', REPAS)
+//  ↑ mot dit  ↑ n° ARASAAC  ↑ couleur  ↑ ce que ça ouvre (facultatif)
+```
+
+Les couleurs reprennent la **clé de Fitzgerald**, la même que sur les tableaux papier :
+
+| type | couleur | exemples |
+|---|---|---|
+| `personne` | jaune | je, tu, maman |
+| `verbe` | vert | manger, aller, jouer |
+| `action` | vert pâle | s'essuyer, tirer la chasse |
+| `nom` | blanc | pain, content, la tête |
+| `question` | bleu | qui, quoi, où |
+| `outil` | orange | encore, autre chose, aide-moi |
+| `oui` / `non` | blanc bordé vert / rouge | oui, non |
+
+Pour trouver le numéro d'un pictogramme : chercher le mot sur
+[arasaac.org](https://arasaac.org), le numéro est dans l'adresse de l'image.
+
+## Organisation du code
+
+| fichier | rôle |
+|---|---|
+| `index.html` | la structure de la page |
+| `css/app.css` | l'apparence, pensée pour le téléphone d'abord |
+| `js/arasaac.js` | les images ARASAAC : adresses, recherche, étiquettes dans d'autres langues |
+| `js/voix.js` | la lecture à voix haute |
+| `js/traduction.js` | la deuxième langue : liste des langues, mots traduits, cache |
+| `js/perso.js` | les ajouts personnels : pictogrammes et photos, rangés sur l'appareil |
+| `js/tableaux.js` | **le vocabulaire et son arborescence** |
+| `js/app.js` | l'assemblage |
+
+## Pictogrammes
+
+Pictogrammes : Sergio Palao pour [ARASAAC](https://arasaac.org), gouvernement d'Aragon,
+licence **CC BY-NC-SA**. Usage non commercial, attribution obligatoire.
+
+Com'On n'utilise aucun symbole propriétaire (ni PCS/Boardmaker, ni SymbolStix).
+
+## Crédits
+
+Le pied de l'interface porte, à l'écran uniquement :
+
+> **Com'On** — application libre d'accès, pour les professionnels comme pour
+> les familles, pour se faire comprendre au quotidien.
+>
+> Conçu par Julien, éducateur spécialisé — développé avec l'assistance de
+> Claude (Anthropic).
+
+Même convention que Pictool, et volontairement : un prénom et une fonction,
+sans adresse de contact et sans mention d'établissement. En ligne, l'outil
+n'engage que son auteur. Le **nom complet** ne figure qu'à un seul endroit,
+le fichier `LICENSE`, où il identifie le titulaire du copyright.
+
+## Licence
+
+Le code est sous licence MIT. Les pictogrammes restent sous licence ARASAAC (CC BY-NC-SA).
