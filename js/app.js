@@ -243,6 +243,10 @@
     if (!code || !phrase.length) return;
     var inf = Traduction.infos();
 
+    // iOS n'autorise la parole que depuis un geste : on amorce ici,
+    // avant l'attente réseau, sinon le message traduit reste muet.
+    Voix.amorcer();
+
     var b = $('btn-traduire');
     b.disabled = true;
 
@@ -538,6 +542,38 @@
     majBoutonTheme();
   }
 
+  /* Un appareil muet ne dit pas pourquoi. Ce bloc donne de quoi le savoir
+     sans avoir à deviner : ce que le navigateur annonce, et ce qui s'est
+     réellement passé au dernier essai. */
+  function majDiagnostic() {
+    var d = Voix.diagnostic();
+    $('diagnostic-voix').textContent = [
+      'synthèse vocale : ' + (d.disponible ? 'oui' : 'non'),
+      'voix trouvées : ' + d.nbVoix + ' (dont ' + d.nbVoixFr + ' en français)',
+      'voix choisie : ' + d.voixChoisie,
+      'parle en ce moment : ' + d.enCours + ' / en pause : ' + d.enPause,
+      'moteur WebKit mobile : ' + (d.webkitMobile ? 'oui' : 'non'),
+      'derniers essais : ' + (d.journal.length ? d.journal.join(' → ') : 'aucun'),
+      navigator.userAgent
+    ].join('\n');
+  }
+
+  function testerVoix() {
+    Voix.debloquer();
+    var r = $('resultat-test');
+    r.textContent = 'Essai en cours…';
+    majDiagnostic();
+    Voix.dire('Bonjour, je suis la voix de Com\u2019On.', function () {
+      var j = Voix.diagnostic().journal;
+      var dernier = j[j.length - 1] || '';
+      r.textContent = (dernier.indexOf('erreur') === 0 || dernier === 'speak refusé')
+        ? 'Le téléphone a refusé : ' + dernier
+        : 'La voix a parlé. Si tu n\u2019as rien entendu, regarde le volume et l\u2019interrupteur Silence.';
+      majDiagnostic();
+    });
+    setTimeout(majDiagnostic, 800);
+  }
+
   function appliquerTaille(t) {
     document.documentElement.dataset.taille = t;
     ecrire('taille', t);
@@ -637,6 +673,11 @@
     });
 
     $('taille').addEventListener('change', function (e) { appliquerTaille(e.target.value); });
+
+    $('btn-tester-voix').addEventListener('click', testerVoix);
+    $('bloc-diagnostic').addEventListener('toggle', function () {
+      if ($('bloc-diagnostic').open) majDiagnostic();
+    });
 
     $('btn-theme').addEventListener('click', function () {
       appliquerTheme(themeActuel() === 'clair' ? 'sombre' : 'clair');

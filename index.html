@@ -7,7 +7,7 @@
 <meta name="description" content="Com'On — communiquer avec des pictogrammes et une voix de synthèse.">
 <title>Com'On</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27%231C9C4D%27/%3E%3Crect x=%275%27 y=%278%27 width=%2722%27 height=%2714%27 rx=%274%27 fill=%27white%27/%3E%3Cpath d=%27M10 22 L10 27 L15.5 22 Z%27 fill=%27white%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app.css?v=2">
 </head>
 <body>
 
@@ -139,6 +139,19 @@
 
   <p class="note" id="note-voix"></p>
 
+  <button type="button" class="btn btn-dire btn-large" id="btn-tester-voix">Tester la voix</button>
+  <p class="note" id="resultat-test"></p>
+
+  <details class="diagnostic" id="bloc-diagnostic">
+    <summary>Si tu n'entends rien</summary>
+    <p class="note-douce">
+      Sur iPhone, vérifie d'abord le petit <strong>interrupteur Silence</strong> sur la tranche :
+      il coupe aussi la voix des pages web. Puis le volume, touches sur le côté.
+    </p>
+    <p class="note-douce">Si ça ne suffit pas, voici ce que dit l'appareil :</p>
+    <pre id="diagnostic-voix"></pre>
+  </details>
+
   <div class="actions-reglages">
     <button type="button" class="btn btn-sec" id="btn-vie-privee">Vie privée</button>
     <button type="button" class="btn btn-dire" id="btn-fermer-reglages">Fermer</button>
@@ -242,11 +255,11 @@
   </div>
 </dialog>
 
-<script src="js/arasaac.js"></script>
-<script src="js/voix.js"></script>
-<script src="js/traduction.js"></script>
-<script src="js/perso.js"></script>
-<script src="js/tableaux.js"></script>
-<script src="js/app.js"></script>
+<script src="js/arasaac.js?v=2"></script>
+<script src="js/voix.js?v=2"></script>
+<script src="js/traduction.js?v=2"></script>
+<script src="js/perso.js?v=2"></script>
+<script src="js/tableaux.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

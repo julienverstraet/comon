@@ -3,7 +3,22 @@
    On utilise la synthèse vocale intégrée au navigateur (speechSynthesis) :
    gratuite, déjà installée, et surtout **rien ne part sur Internet**.
    Les voix disponibles dépendent de l'appareil, donc on ne suppose jamais
-   qu'une voix précise existe : on propose la liste réelle. */
+   qu'une voix précise existe : on propose la liste réelle.
+
+   iPhone et iPad (tous les navigateurs y compris Brave, Chrome et Firefox
+   reposent sur WebKit) ont trois pièges, qui ont tous été rencontrés :
+
+   1. un `speak()` lancé juste après un `cancel()` reste muet, et le moteur
+      peut rester bloqué. On ne coupe donc que s'il y a vraiment quelque
+      chose en cours, et on laisse passer un instant avant de reparler ;
+   2. la parole doit partir d'un vrai geste de l'utilisateur. Après un
+      `await` (le temps d'aller chercher une traduction, par exemple), on
+      n'est plus dans le geste : il faut avoir amorcé la synthèse avant ;
+   3. une voix retenue d'une ancienne liste n'est plus valable. On la
+      retrouve par son identifiant dans la liste du moment.
+
+   À savoir aussi : sur iPhone, le petit interrupteur Silence sur la
+   tranche coupe le son de la synthèse vocale. */
 (function (global) {
   'use strict';
 
@@ -13,7 +28,17 @@
   var choisie = null;
   var vitesse = 1;
   var auditeurs = [];
-  var debloquee = false;
+  var amorcee = false;
+  var journal = [];
+
+  /* iPadOS se présente comme un Mac : on le reconnaît au tactile. */
+  var webkitMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function noter(quoi) {
+    journal.push(quoi);
+    if (journal.length > 5) journal.shift();
+  }
 
   function previent() {
     auditeurs.forEach(function (f) { f(voix, choisie); });
@@ -32,11 +57,11 @@
 
   function recharger() {
     if (!dispo) return;
-    var liste = synth.getVoices() || [];
+    var liste = [];
+    try { liste = synth.getVoices() || []; } catch (e) { liste = []; }
     if (!liste.length) return;               // pas encore prêtes
     voix = trier(liste, 'fr');
 
-    // on reprend la voix enregistrée si elle existe encore sur l'appareil
     var memo = null;
     try { memo = localStorage.getItem('comon.voix'); } catch (e) {}
     choisie = voix.find(function (v) { return v.voiceURI === memo; })
@@ -47,67 +72,114 @@
 
   if (dispo) {
     recharger();
-    // Android et Chrome chargent les voix en différé
     synth.addEventListener('voiceschanged', recharger);
     // iOS ne déclenche parfois rien : on retente quelques fois
     var essais = 0;
     var minuteur = setInterval(function () {
-      if (voix.length || ++essais > 10) clearInterval(minuteur);
+      if (voix.length || ++essais > 20) clearInterval(minuteur);
       else recharger();
     }, 300);
   }
 
-  /* iOS n'autorise la synthèse qu'après un geste de l'utilisateur.
-     On prononce donc un silence au tout premier appui. */
-  function debloquer() {
-    if (debloquee || !dispo) return;
-    debloquee = true;
+  /* Une voix mémorisée peut venir d'une liste périmée : on la retrouve
+     dans la liste actuelle, sinon on s'en passe et on garde la langue. */
+  function voixValide(v) {
+    if (!v || !dispo) return null;
+    var actuelles = [];
+    try { actuelles = synth.getVoices() || []; } catch (e) { return null; }
+    if (actuelles.indexOf(v) >= 0) return v;
+    return actuelles.find(function (x) { return x.voiceURI === v.voiceURI; }) || null;
+  }
+
+  /* Envoi réel au moteur, en contournant les pièges WebKit. */
+  function parler(u, quandFini) {
+    u.rate = vitesse;
+    u.pitch = 1;
+    u.onstart = function () { noter('parle'); };
+    u.onend = function () { noter('fini'); if (quandFini) quandFini(); };
+    u.onerror = function (e) {
+      var motif = (e && e.error) || 'inconnue';
+      // couper la parole en cours pour en dire une autre est normal :
+      // ce n'est pas une panne, et ça ne doit pas inquiéter dans le diagnostic
+      noter((motif === 'interrupted' || motif === 'canceled')
+        ? 'coupé' : 'erreur : ' + motif);
+      if (quandFini) quandFini();
+    };
+
+    // Safari laisse parfois la synthèse en pause après une interruption
+    try { if (synth.paused) synth.resume(); } catch (e) {}
+
+    var coupe = false;
     try {
-      var u = new SpeechSynthesisUtterance(' ');
-      u.volume = 0;
-      synth.speak(u);
+      if (synth.speaking || synth.pending) { synth.cancel(); coupe = true; }
     } catch (e) {}
-    if (!voix.length) recharger();
+
+    var envoyer = function () {
+      try { synth.speak(u); }
+      catch (err) { noter('speak refusé'); if (quandFini) quandFini(); }
+    };
+
+    // sur WebKit, reparler trop vite après un cancel() ne produit rien
+    if (coupe && webkitMobile) setTimeout(envoyer, 130);
+    else envoyer();
   }
 
   function dire(texte, quandFini) {
     if (!dispo || !texte) { if (quandFini) quandFini(); return; }
-    try {
-      synth.cancel();                        // on coupe ce qui était en cours
-      var u = new SpeechSynthesisUtterance(texte);
-      if (choisie) { u.voice = choisie; u.lang = choisie.lang; }
-      else u.lang = 'fr-FR';
-      u.rate = vitesse;
-      u.pitch = 1;
-      if (quandFini) {
-        u.onend = quandFini;
-        u.onerror = quandFini;
-      }
-      synth.speak(u);
-    } catch (e) {
-      if (quandFini) quandFini();
-    }
+    var u = new SpeechSynthesisUtterance(texte);
+    var v = voixValide(choisie);
+    if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'fr-FR'; }
+    parler(u, quandFini);
   }
 
   /* Dire avec une voix imposée — c'est ce qui sert à la deuxième langue :
-     le message traduit doit être prononcé par une voix de CETTE langue,
-     pas par la voix française habituelle. */
+     le message traduit doit être prononcé par une voix de CETTE langue. */
   function direAvec(texte, laVoix, quandFini) {
     if (!dispo || !texte) { if (quandFini) quandFini(); return; }
+    var u = new SpeechSynthesisUtterance(texte);
+    var v = voixValide(laVoix);
+    if (v) { u.voice = v; u.lang = v.lang; }
+    else if (laVoix) { u.lang = laVoix.lang; }
+    parler(u, quandFini);
+  }
+
+  /* À appeler DANS le gestionnaire de clic, avant toute attente réseau :
+     une fois la synthèse amorcée par un geste, iOS autorise la parole
+     qui viendra après. Silencieux et joué une seule fois. */
+  function amorcer() {
+    if (!dispo || amorcee) return;
+    amorcee = true;
     try {
-      synth.cancel();
-      var u = new SpeechSynthesisUtterance(texte);
-      if (laVoix) { u.voice = laVoix; u.lang = laVoix.lang; }
-      u.rate = vitesse;
-      u.pitch = 1;
-      if (quandFini) { u.onend = quandFini; u.onerror = quandFini; }
+      var u = new SpeechSynthesisUtterance('\u00A0');
+      u.volume = 0;
       synth.speak(u);
-    } catch (e) {
-      if (quandFini) quandFini();
-    }
+    } catch (e) {}
+  }
+
+  /* Appelé à chaque geste : on en profite pour (re)charger les voix.
+     Surtout, on ne met PLUS de son muet dans la file ici — c'était lui
+     que le cancel() suivant annulait, et le moteur restait coincé. */
+  function debloquer() {
+    if (!dispo) return;
+    if (!voix.length) recharger();
   }
 
   function taire() { if (dispo) { try { synth.cancel(); } catch (e) {} } }
+
+  /* De quoi comprendre un appareil qui reste muet, sans le deviner. */
+  function diagnostic() {
+    var fr = voix.filter(function (v) { return v.lang.slice(0, 2) === 'fr'; });
+    return {
+      disponible: dispo,
+      nbVoix: voix.length,
+      nbVoixFr: fr.length,
+      voixChoisie: choisie ? (choisie.name + ' (' + choisie.lang + ')') : 'aucune',
+      enCours: dispo ? (synth.speaking ? 'oui' : 'non') : '—',
+      enPause: dispo ? (synth.paused ? 'oui' : 'non') : '—',
+      webkitMobile: webkitMobile,
+      journal: journal.slice()
+    };
+  }
 
   global.Voix = {
     disponible: function () { return dispo; },
@@ -127,8 +199,10 @@
     },
     auChangement: function (f) { auditeurs.push(f); if (voix.length) f(voix, choisie); },
     debloquer: debloquer,
+    amorcer: amorcer,
     dire: dire,
     direAvec: direAvec,
-    taire: taire
+    taire: taire,
+    diagnostic: diagnostic
   };
 })(window);
