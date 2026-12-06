@@ -85,7 +85,7 @@
     ids.forEach(function (id) {
       if (!id || vus[id]) return;
       vus[id] = 1;
-      if (c[id] === undefined) manquants.push(id);
+      if (c[id] === undefined && !motVerifie(id, code) && !lirePerso(code)[id]) manquants.push(id);
     });
     if (!manquants.length) return;
 
@@ -123,11 +123,20 @@
   }
 
   /* Étiquette traduite d'un pictogramme, ou null si on ne l'a pas. */
+  /* Trois sources, dans cet ordre :
+       1. ce que l'utilisateur a corrigé sur son appareil ;
+       2. ce qui a été vérifié à la main et livré avec l'application ;
+       3. ce que renvoie ARASAAC.
+     Ainsi une correction livrée s'applique tout de suite, même si
+     l'ancien mot d'ARASAAC traîne encore dans le cache du téléphone. */
   function mot(id, code) {
     code = code || langue;
     if (!code) return null;
-    var m = lireCache(code)[id];
-    return m || null;
+    var p = lirePerso(code)[id];
+    if (p) return p;
+    var v = motVerifie(id, code);
+    if (v) return v;
+    return lireCache(code)[id] || null;
   }
 
   /* Corriger un mot à la main. ARASAAC se trompe parfois de sens (en
@@ -135,13 +144,32 @@
      peut le voir à part quelqu'un qui parle la langue. La correction
      s'écrit dans le même cache : elle vaut ensuite partout et pour
      toujours, sur cet appareil. */
+  var perso = {};              // { code: { id: mot } } corrigé sur l'appareil
+
+  function lirePerso(code) {
+    if (perso[code]) return perso[code];
+    var p = {};
+    try {
+      var brut = localStorage.getItem('comon.motperso.' + code);
+      if (brut) p = JSON.parse(brut) || {};
+    } catch (e) { p = {}; }
+    perso[code] = p;
+    return p;
+  }
+
   function definirMot(id, mot, code) {
     code = code || langue;
     if (!code || !id) return;
-    var c = lireCache(code);
+    var p = lirePerso(code);
     var net = (mot || '').trim();
-    c[id] = net || null;
-    ecrireCache(code);
+    if (net) p[id] = net; else delete p[id];
+    try { localStorage.setItem('comon.motperso.' + code, JSON.stringify(p)); } catch (e) {}
+  }
+
+  /* Correction livrée avec l'application (voir corrections.js). */
+  function motVerifie(id, code) {
+    var t = global.Corrections && global.Corrections[code];
+    return (t && t[id]) || null;
   }
 
   /* Toutes les voix du navigateur pour cette langue. Un appareil en a

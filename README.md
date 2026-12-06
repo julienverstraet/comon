@@ -69,6 +69,12 @@ Pour retirer un ajout, rouvre « Ajouter » : la liste « Déjà ajoutés » est
 
 ## Corriger une traduction
 
+Les mots en **anglais, espagnol, allemand, chinois, croate et arabe** ont été
+relus un par un et les erreurs d'ARASAAC corrigées (`js/corrections.js`).
+L'anglais, l'espagnol et l'allemand sont fiables ; le chinois, le croate et
+l'arabe gagneraient encore à être relus par quelqu'un qui parle la langue.
+
+
 Les mots traduits viennent d'ARASAAC et se trompent parfois de sens. Quand le
 message traduit s'affiche, le bouton **✎** à côté liste les mots employés et te
 laisse les corriger. La correction est gardée sur l'appareil et sert partout

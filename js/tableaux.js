@@ -98,7 +98,7 @@
     c('baisser le pantalon', 10143, 'action'),
     c("s'essuyer", 27869, 'action'),
     c('tirer la chasse', 36601, 'action'),
-    c('se lever', 3175, 'action'),
+    c('se lever', 6549, 'action'),
     c('tout seul', 7253, 'nom'),
     c('se brosser les dents', 2326, 'action'),
     c('se coiffer', 2512, 'action')
@@ -243,7 +243,7 @@
     c('mes chaussures', 2622, 'nom'),
     c('mon pantalon', 2565, 'nom'),
     c('mon pull', 2436, 'nom'),
-    c('mon tee-shirt', 2310, 'nom'),
+    c('mon tee-shirt', 2309, 'nom'),
     c('mes chaussettes', 2298, 'nom'),
     c('ma culotte', 2289, 'nom'),
     c('mon bonnet', 2412, 'nom'),
