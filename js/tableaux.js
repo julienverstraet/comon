@@ -365,9 +365,10 @@
   /* Ces six mots sont exactement ceux de la planche réduite de l'IME
      (encore / attends / fini / oui / aide-moi / non). Ce sont des mots
      de régulation : ils servent à tout moment, quelle que soit la
-     planche ouverte. C'est pour ça qu'ils ne bougent jamais. */
+     planche ouverte. C'est pour ça qu'ils ne bougent jamais.
+     Pas de bouton Retour ici : on revient par la maison ou par le fil
+     d'Ariane, en haut. La barre du bas reste du vocabulaire. */
   var NOYAU = [
-    { nav: 'retour',  mot: 'Retour',  icone: '‹' },
     c('oui', 5583, 'oui'),
     c('non', 5525, 'non'),
     c('encore', 37163, 'outil'),

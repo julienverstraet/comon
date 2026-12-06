@@ -388,11 +388,17 @@
     elFil.replaceChildren();
     var visibles = pile.slice(-2);
     if (pile.length > visibles.length) {
-      var pt = document.createElement('span');
-      pt.className = 'sep';
+      var pt = document.createElement('button');
+      pt.type = 'button';
+      pt.className = 'fil-etape';
       pt.textContent = '…';
+      pt.setAttribute('aria-label', "Revenir à l'accueil");
+      pt.addEventListener('click', function () { Voix.debloquer(); rentrer(); });
       elFil.appendChild(pt);
     }
+    /* Chaque étape du fil ramène à son niveau. C'est ce qui remplace le
+       bouton Retour : on voit où on est, et on y retourne en appuyant. */
+    var base = pile.length - visibles.length;
     visibles.forEach(function (etape, i) {
       if (i > 0 || pile.length > visibles.length) {
         var sep = document.createElement('span');
@@ -400,13 +406,28 @@
         sep.textContent = '›';
         elFil.appendChild(sep);
       }
-      var s = document.createElement('span');
-      s.className = (i === visibles.length - 1) ? 'ici' : '';
-      s.textContent = etape.titre;
-      elFil.appendChild(s);
+      if (i === visibles.length - 1) {
+        var ici = document.createElement('span');
+        ici.className = 'ici';
+        ici.textContent = etape.titre;
+        elFil.appendChild(ici);
+        return;
+      }
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fil-etape';
+      b.textContent = etape.titre;
+      b.setAttribute('aria-label', 'Revenir à ' + etape.titre);
+      b.addEventListener('click', function () {
+        Voix.debloquer();
+        pile = pile.slice(0, base + i + 1);
+        afficher();
+      });
+      elFil.appendChild(b);
     });
 
-    elNoyau.querySelector('[data-nav="retour"]').disabled = pile.length <= 1;
+    var retour = elNoyau.querySelector('[data-nav="retour"]');
+    if (retour) retour.disabled = pile.length <= 1;   // le noyau n'en a plus
     document.querySelector('.plateau').scrollTop = 0;
     chargerEtiquettesVisibles();
   }

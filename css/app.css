@@ -960,3 +960,30 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
   .noyau .case img { height: 30px; }
   .noyau .case .mot { font-size: 12px; }
 }
+
+/* ---------- Le fil d'Ariane sert de retour ---------- */
+
+.fil-etape {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  /* même hauteur que la maison à côté : c'est un bouton, il doit
+     se viser au doigt comme les autres */
+  min-height: 38px;
+  padding: 4px 6px;
+  border: none;
+  background: none;
+  color: var(--ui-texte-doux);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fil-etape:active { opacity: .6; }
+
+/* Six cases dans le noyau au lieu de sept : elles respirent de nouveau. */
+.noyau .case img { height: 30px; }
+.noyau .case .mot { font-size: 11.5px; line-height: 1.1; }
