@@ -65,7 +65,7 @@
     c('encore', 37163, 'outil'),
     c('fini', 5358, 'outil'),
     c('bon', 32340, 'nom'),
-    c("j'aime pas", 30964, 'nom'),
+    c("j'aime pas", 37825, 'verbe'),
     c('pain', 2494, 'nom'),
     c('pâtes', 8652, 'nom'),
     c('frites', 2505, 'nom'),
@@ -301,6 +301,26 @@
     c('combien ?', 7073, 'question')
   ];
 
+  /* Partagé par « j'aime » et « j'aime pas » : ce sont les mêmes choses
+     qu'on apprécie ou qu'on refuse. Dire ce qu'on n'aime pas compte
+     autant que dire ce qu'on aime. */
+  var AIMER = [
+    c('manger', 2349, 'verbe', REPAS),
+    c('jouer', 2439, 'verbe', ACTIVITES),
+    c('la musique', 24795, 'nom'),
+    c('la télé', 25498, 'nom'),
+    c('dehors', 5475, 'nom'),
+    c('des copains', 2255, 'personne'),
+    c('un câlin', 27407, 'nom'),
+    c('du sport', 7010, 'nom'),
+    c('une promenade', 35111, 'nom'),
+    c('un livre', 2450, 'nom'),
+    c("l'école", 3082, 'nom'),
+    c('le travail', 16087, 'nom'),
+    c('le bruit', 36165, 'nom'),
+    c('autre chose', 17054, 'outil')
+  ];
+
   var JE_VEUX = [
     c('manger', 2349, 'verbe', REPAS),
     c('boire', 2276, 'verbe', BOISSONS),
@@ -323,6 +343,8 @@
 
   var ACCUEIL = [
     c('je veux', 5441, 'verbe', JE_VEUX),
+    c("j'aime", 2418, 'verbe', AIMER),
+    c("j'aime pas", 37825, 'verbe', AIMER),
     c('je me sens', 12359, 'verbe', SENTIMENTS),
     c('manger', 2349, 'verbe', REPAS),
     c('aux toilettes', 2430, 'nom', TOILETTES),
@@ -340,11 +362,16 @@
 
   /* ---------- Noyau : toujours sous le pouce ---------- */
 
+  /* Ces six mots sont exactement ceux de la planche réduite de l'IME
+     (encore / attends / fini / oui / aide-moi / non). Ce sont des mots
+     de régulation : ils servent à tout moment, quelle que soit la
+     planche ouverte. C'est pour ça qu'ils ne bougent jamais. */
   var NOYAU = [
     { nav: 'retour',  mot: 'Retour',  icone: '‹' },
     c('oui', 5583, 'oui'),
     c('non', 5525, 'non'),
     c('encore', 37163, 'outil'),
+    c('attends', 8109, 'outil'),
     c('fini', 5358, 'outil'),
     c('aide-moi', 4570, 'outil')
   ];

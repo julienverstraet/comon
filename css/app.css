@@ -950,3 +950,13 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
   color: var(--ui-texte);
   font: inherit;
 }
+
+/* Sept cases dans le noyau au lieu de six : on resserre un peu pour que
+   « aide-moi » tienne encore, sans descendre sous une cible visable. */
+.noyau .case img { height: 26px; }
+.noyau .case .mot { font-size: 10.5px; line-height: 1.05; }
+
+@media (min-width: 560px) {
+  .noyau .case img { height: 30px; }
+  .noyau .case .mot { font-size: 12px; }
+}
