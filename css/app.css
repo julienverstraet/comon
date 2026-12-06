@@ -987,3 +987,44 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
 /* Six cases dans le noyau au lieu de sept : elles respirent de nouveau. */
 .noyau .case img { height: 30px; }
 .noyau .case .mot { font-size: 11.5px; line-height: 1.1; }
+
+/* ---------- Téléphone : la phrase prend toute la largeur ----------
+   Avec les quatre boutons sur la même ligne, il ne restait qu'un tiers
+   de l'écran pour le message : on ne voyait que deux ou trois mots sans
+   faire défiler. En descendant les boutons d'une ligne, la phrase passe
+   de ~170 px à toute la largeur, et les boutons gagnent en taille.
+   Au-delà de 600 px (tablette, téléphone à l'horizontale), la mise en
+   ligne d'origine tient largement : on la garde, elle économise de la
+   hauteur. */
+
+@media (max-width: 600px) {
+  .barre-phrase {
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .phrase {
+    width: 100%;
+    min-height: 72px;
+  }
+
+  .phrase-vide { font-size: 16px; }
+
+  .actions-phrase { width: 100%; }
+
+  /* les quatre boutons se partagent la largeur, à parts égales */
+  .actions-phrase .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 54px;
+    padding: 6px 4px;
+  }
+
+  .actions-phrase .btn .ic { font-size: 20px; }
+  .actions-phrase .btn .lbl { font-size: 12px; }
+
+  /* quand aucune deuxième langue n'est choisie, les trois restants
+     occupent quand même toute la ligne */
+  .btn-trad[hidden] { display: none !important; }
+}

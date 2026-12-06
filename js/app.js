@@ -211,8 +211,21 @@
       elPhrase.appendChild(bloc);
     });
 
-    // en ajoutant un mot on suit la fin ; en en retirant un, on reste sur place
-    if (!garderVue) elPhrase.scrollLeft = elPhrase.scrollWidth;
+    /* En ajoutant un mot on suit la fin ; en en retirant un, on reste sur
+       place. La largeur réelle n'est connue qu'une fois les pictogrammes
+       chargés : on recolle donc à la fin tout de suite, à l'image
+       suivante, puis quand la dernière image arrive. Sans ça, une phrase
+       longue s'arrêtait de défiler avant le mot qu'on venait d'ajouter. */
+    if (!garderVue) {
+      var collerALaFin = function () { elPhrase.scrollLeft = elPhrase.scrollWidth; };
+      collerALaFin();
+      requestAnimationFrame(collerALaFin);
+      var derniere = elPhrase.querySelector('.mot-phrase:last-child img');
+      if (derniere && !derniere.complete) {
+        derniere.addEventListener('load', collerALaFin, { once: true });
+      }
+    }
+
 
     var vide = phrase.length === 0;
     $('btn-dire').disabled = vide;
