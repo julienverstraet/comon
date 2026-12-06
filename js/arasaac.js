@@ -30,27 +30,49 @@
   /* Choisir LE mot à afficher parmi ceux que renvoie ARASAAC.
 
      Les listes ne sont pas des traductions parallèles d'une langue à
-     l'autre : prendre bêtement le premier donne « affirm » pour « oui »
-     en anglais. Deux indices font mieux :
-       - `hasLocution` : le mot a un enregistrement audio, donc c'est une
-         entrée de référence et pas un synonyme de second rang ;
-       - `type` : la catégorie grammaticale. Le mot courant d'une
-         interjection comme « oui » porte un type plus élevé que les
-         verbes voisins (« yes » 4 contre « affirm » 3).
-     On garde donc : enregistré d'abord, puis type le plus élevé.
-     Résultat vérifié : oui → yes, Ja, نعم, כן, 是. */
-  function meilleurMot(keywords) {
+     l'autre, et le champ `type` n'est **pas** un classement de qualité :
+     c'est la nature grammaticale du mot. Croire l'inverse donnait en
+     croate « također » (aussi) pour le pictogramme « très / trop ».
+
+     La bonne règle est donc : garder les mots de la **même nature que le
+     mot français**, puis, parmi eux, celui qui a un enregistrement audio
+     (`hasLocution`) — signe d'une entrée de référence plutôt que d'un
+     synonyme de second rang. À défaut, le premier de la liste.
+
+     Vérifié : trop → vrlo (hr), too (en) ; oui → da (hr), yes (en),
+     Ja (de), כן (he), نعم (ar). */
+  function meilleurMot(keywords, typeVoulu) {
     var liste = (keywords || []).filter(function (k) { return k && k.keyword; });
     if (!liste.length) return null;
 
-    var enregistres = liste.filter(function (k) { return k.hasLocution; });
-    var candidats = enregistres.length ? enregistres : liste;
-
-    var meilleur = candidats[0];
-    for (var i = 1; i < candidats.length; i++) {
-      if ((candidats[i].type || 0) > (meilleur.type || 0)) meilleur = candidats[i];
+    var candidats = liste;
+    if (typeVoulu !== undefined && typeVoulu !== null) {
+      var memeNature = liste.filter(function (k) { return k.type === typeVoulu; });
+      if (memeNature.length) candidats = memeNature;
     }
-    return nettoyer(meilleur.keyword);
+
+    var enregistres = candidats.filter(function (k) { return k.hasLocution; });
+    if (enregistres.length) candidats = enregistres;
+
+    return nettoyer(candidats[0].keyword);
+  }
+
+  /* Nature grammaticale du mot de référence d'un pictogramme dans une
+     langue. C'est elle qu'on va chercher en français pour guider ensuite
+     le choix dans la langue d'arrivée. */
+  async function natureMot(id, langue) {
+    try {
+      var res = await fetch(API + '/pictograms/' + langue + '/' + id);
+      if (!res.ok) return null;
+      var p = await res.json();
+      var liste = (p.keywords || []).filter(function (k) { return k && k.keyword; });
+      if (!liste.length) return null;
+      var enr = liste.filter(function (k) { return k.hasLocution; });
+      var ref = (enr.length ? enr : liste)[0];
+      return (ref.type === undefined) ? null : ref.type;
+    } catch (err) {
+      return null;
+    }
   }
 
   /* Recherche par mot : `bestsearch` donne les correspondances exactes,
@@ -97,12 +119,12 @@
   /* Étiquette d'un pictogramme dans une langue donnée.
      C'est ce qui permet de traduire sans aucun traducteur extérieur :
      le même dessin, le mot dans la langue voulue. */
-  async function etiquette(id, langue) {
+  async function etiquette(id, langue, typeVoulu) {
     try {
       var res = await fetch(API + '/pictograms/' + langue + '/' + id);
       if (!res.ok) return null;
       var p = await res.json();
-      return meilleurMot(p.keywords);
+      return meilleurMot(p.keywords, typeVoulu);
     } catch (err) {
       return null;
     }
@@ -112,6 +134,7 @@
     imageUrl: imageUrl,
     chercher: chercher,
     etiquette: etiquette,
+    natureMot: natureMot,
     meilleurMot: meilleurMot
   };
 })(window);

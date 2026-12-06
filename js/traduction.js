@@ -94,11 +94,32 @@
       var tranche = manquants.slice(i, i + lot);
       /* eslint-disable no-await-in-loop */
       await Promise.all(tranche.map(async function (id) {
-        var mot = await Arasaac.etiquette(id, code);
+        var nature = await natureFrancaise(id);
+        var mot = await Arasaac.etiquette(id, code, nature);
         c[id] = mot || null;             // null = pas de mot dans cette langue
       }));
     }
     ecrireCache(code);
+  }
+
+  /* Nature grammaticale du mot français d'un pictogramme. On la demande
+     une seule fois par pictogramme, puis on la garde : c'est elle qui
+     évite de traduire « trop » par « aussi ». */
+  var natures = null;
+
+  function lireNatures() {
+    if (natures) return natures;
+    try { natures = JSON.parse(localStorage.getItem('comon.nature') || '{}'); }
+    catch (e) { natures = {}; }
+    return natures;
+  }
+
+  async function natureFrancaise(id) {
+    var n = lireNatures();
+    if (n[id] !== undefined) return n[id];
+    n[id] = await Arasaac.natureMot(id, 'fr');
+    try { localStorage.setItem('comon.nature', JSON.stringify(n)); } catch (e) {}
+    return n[id];
   }
 
   /* Étiquette traduite d'un pictogramme, ou null si on ne l'a pas. */
@@ -109,14 +130,63 @@
     return m || null;
   }
 
-  /* Voix du navigateur correspondant à une langue, s'il y en a une. */
+  /* Corriger un mot à la main. ARASAAC se trompe parfois de sens (en
+     hébreu, le pictogramme « aimer » donne « goûter ») et personne ne
+     peut le voir à part quelqu'un qui parle la langue. La correction
+     s'écrit dans le même cache : elle vaut ensuite partout et pour
+     toujours, sur cet appareil. */
+  function definirMot(id, mot, code) {
+    code = code || langue;
+    if (!code || !id) return;
+    var c = lireCache(code);
+    var net = (mot || '').trim();
+    c[id] = net || null;
+    ecrireCache(code);
+  }
+
+  /* Toutes les voix du navigateur pour cette langue. Un appareil en a
+     souvent plusieurs, de qualités très différentes : on les propose
+     toutes plutôt que d'en imposer une. */
+  function voixDisponibles(code) {
+    code = code || langue;
+    if (!code || !global.Voix) return [];
+    var pref = CODE_VOIX[code] || code;
+    return Voix.liste().filter(function (v) {
+      return v.lang.slice(0, 2).toLowerCase() === pref;
+    });
+  }
+
+  /* Voix retenue pour une langue, choisie par l'utilisateur. */
+  var voixChoisies = {};
+
+  function memoVoix(code) {
+    if (voixChoisies[code] !== undefined) return voixChoisies[code];
+    var m = null;
+    try { m = localStorage.getItem('comon.voix.' + code); } catch (e) {}
+    voixChoisies[code] = m;
+    return m;
+  }
+
+  function choisirVoix(code, uri) {
+    if (!code) return;
+    voixChoisies[code] = uri || null;
+    try {
+      if (uri) localStorage.setItem('comon.voix.' + code, uri);
+      else localStorage.removeItem('comon.voix.' + code);
+    } catch (e) {}
+  }
+
+  /* Voix à employer : celle que l'utilisateur a choisie, sinon celle que
+     le système désigne par défaut pour cette langue, sinon la première. */
   function voixPour(code) {
     code = code || langue;
-    if (!code || !global.Voix) return null;
-    var pref = CODE_VOIX[code] || code;
-    return Voix.liste().find(function (v) {
-      return v.lang.slice(0, 2).toLowerCase() === pref;
-    }) || null;
+    var liste = voixDisponibles(code);
+    if (!liste.length) return null;
+    var uri = memoVoix(code);
+    var v = uri && liste.find(function (x) { return x.voiceURI === uri; });
+    return v
+      || liste.find(function (x) { return x.default; })
+      || liste[0];
   }
 
   function previent() {
@@ -155,7 +225,11 @@
     traduireEtiquettes: traduireEtiquettes,
     charger: charger,
     mot: mot,
+    definirMot: definirMot,
     voixPour: voixPour,
+    voixDisponibles: voixDisponibles,
+    choisirVoix: choisirVoix,
+    voixRetenue: memoVoix,
     auChangement: function (f) { auditeurs.push(f); }
   };
 })(window);

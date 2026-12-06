@@ -188,29 +188,6 @@ body {
   text-align: center;
 }
 
-.mot-phrase {
-  flex: 0 0 auto;
-  width: 74px;
-  background: var(--nom);
-  border: 2px solid var(--case-trait);
-  border-radius: 10px;
-  padding: 3px;
-  cursor: pointer;
-}
-
-.mot-phrase img { display: block; width: 100%; height: 48px; object-fit: contain; }
-
-.mot-phrase span {
-  display: block;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--texte);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .actions-phrase { display: flex; align-items: stretch; gap: 6px; }
 
 /* ---------- Boutons ---------- */
@@ -467,7 +444,7 @@ html[data-taille="grand"] .case .mot { font-size: 18px; }
   html[data-taille="petit"] { --case-min: 96px; }
   html[data-taille="grand"] { --case-min: 170px; }
   .mot-phrase { width: 92px; }
-  .mot-phrase img { height: 58px; }
+  .mot-phrase-dire img { height: 58px; }
 }
 
 /* ---------- Préférences système ---------- */
@@ -488,9 +465,6 @@ html[data-taille="grand"] .case .mot { font-size: 18px; }
   .btn { min-width: 50px; padding: 8px 6px; }
   .btn-dire { min-width: 66px; }
   .btn .lbl { font-size: 12px; }
-  .mot-phrase { width: 58px; }
-  .mot-phrase img { height: 38px; }
-  .mot-phrase span { font-size: 11px; }
 }
 
 /* ---------- Marque ---------- */
@@ -609,7 +583,6 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
   color: var(--ui-texte);
 }
 
-.case-ajout .plus { font-size: 40px; font-weight: 700; line-height: 1; }
 .case-ajout .mot { color: var(--ui-texte); }
 
 /* ---------- Panneaux : compléments ---------- */
@@ -816,4 +789,164 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* ---------- Un mot de la phrase : le redire, ou l'enlever ---------- */
+
+.mot-phrase {
+  position: relative;
+  flex: 0 0 auto;
+  display: block;
+  width: 74px;
+  background: var(--nom);
+  border: 2px solid var(--case-trait);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.mot-phrase-dire {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mot-phrase-dire img { display: block; width: 100%; height: 48px; object-fit: contain; }
+
+.mot-phrase-dire span {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--texte);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* La croix est posée sur le coin du mot : on peut enlever n'importe lequel,
+   pas seulement le dernier. Assez grande pour être visée au doigt. */
+.mot-phrase-x {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--nom);
+  border-radius: 50%;
+  background: var(--non);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mot-phrase-x:active { transform: scale(0.9); }
+
+/* ---------- Case « Chercher une image » ---------- */
+
+.case-ajout .loupe { width: 46%; max-width: 54px; height: auto; margin: auto 0 2px; }
+
+/* ---------- Croix du champ de recherche ---------- */
+
+.champ-cherche { position: relative; flex: 1; min-width: 0; display: block; }
+.champ-cherche input { width: 100%; padding-right: 46px; }
+.champ-cherche input::-webkit-search-cancel-button { display: none; }
+
+.vider-cherche {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: var(--ui-bouton);
+  color: var(--ui-texte);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .mot-phrase { width: 62px; }
+  .mot-phrase-dire img { height: 40px; }
+  .mot-phrase-dire span { font-size: 11px; }
+}
+
+/* Sur un téléphone étroit, trois boutons à droite du fil : on les resserre
+   un peu pour que le nom de la planche garde de la place. */
+@media (max-width: 480px) {
+  .btn-fil { width: 38px; height: 38px; }
+  .barre-fil { gap: 5px; }
+  .fil { font-size: 13px; }
+}
+
+/* ---------- Bandeau de traduction : dire, et corriger ---------- */
+
+.bandeau-trad {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  cursor: default;
+}
+
+.bandeau-dire {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bandeau-corriger {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border: 2px solid var(--trad-doux);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ui-texte);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bandeau-corriger:active { transform: scale(0.95); }
+
+/* ---------- Panneau de correction ---------- */
+
+.liste-corrections { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+
+.correction { display: block; }
+
+.correction-fr {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ui-texte-doux);
+}
+
+.correction input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px;
+  border: 2px solid var(--ui-bouton-bord);
+  border-radius: 10px;
+  background: var(--fond);
+  color: var(--ui-texte);
+  font: inherit;
 }

@@ -7,7 +7,7 @@
 <meta name="description" content="Com'On — communiquer avec des pictogrammes et une voix de synthèse.">
 <title>Com'On</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27%231C9C4D%27/%3E%3Crect x=%275%27 y=%278%27 width=%2722%27 height=%2714%27 rx=%274%27 fill=%27white%27/%3E%3Cpath d=%27M10 22 L10 27 L15.5 22 Z%27 fill=%27white%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/app.css?v=2">
+<link rel="stylesheet" href="css/app.css?v=3">
 </head>
 <body>
 
@@ -66,16 +66,25 @@
 </header>
 
 <!-- ===== Le message traduit, en grand, pour le montrer à l'autre personne ===== -->
-<button type="button" class="bandeau-trad" id="bandeau-trad" hidden>
-  <span class="bandeau-langue" id="bandeau-langue"></span>
-  <span class="bandeau-texte" id="bandeau-texte"></span>
-</button>
+<div class="bandeau-trad" id="bandeau-trad" hidden>
+  <button type="button" class="bandeau-dire" id="bandeau-dire">
+    <span class="bandeau-langue" id="bandeau-langue"></span>
+    <span class="bandeau-texte" id="bandeau-texte"></span>
+  </button>
+  <button type="button" class="bandeau-corriger" id="btn-corriger" aria-label="Corriger la traduction">✎</button>
+</div>
 
 <!-- ===== Plateau : le tableau de pictogrammes en cours ===== -->
 <main class="plateau">
   <div class="barre-fil">
     <button type="button" class="btn-fil" id="btn-accueil" aria-label="Revenir à l'accueil">⌂</button>
     <div class="fil" id="fil" aria-label="Où tu es"></div>
+    <button type="button" class="btn-fil" id="btn-ouvrir-images" aria-label="Chercher une image">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false">
+        <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M15.4 15.4 L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </button>
     <button type="button" class="btn-fil btn-langue" id="btn-ouvrir-langue" aria-label="Choisir une deuxième langue">
       <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false" id="icone-globe">
         <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -177,6 +186,13 @@
     <span>Écrire aussi les mots sous les pictos dans cette langue</span>
   </label>
 
+  <label class="champ" id="champ-voix-langue" hidden>
+    <span>Voix pour cette langue</span>
+    <select id="choix-voix-langue"></select>
+  </label>
+
+  <button type="button" class="btn btn-dire btn-large" id="btn-tester-langue" hidden>Écouter cette voix</button>
+
   <p class="note" id="note-langue"></p>
   <p class="note-douce">
     Les mots viennent d'ARASAAC, qui nomme chaque dessin dans chaque langue.
@@ -190,20 +206,23 @@
 </dialog>
 
 <!-- ===== Ajouter un mot à soi ===== -->
-<dialog class="panneau" id="ajouter" aria-label="Ajouter un mot">
-  <h2>Ajouter un mot</h2>
+<dialog class="panneau" id="ajouter" aria-label="Mes images">
+  <h2>Mes images</h2>
 
   <div class="onglets" role="tablist">
-    <button type="button" class="onglet actif" id="onglet-picto" data-vue="picto" role="tab" aria-selected="true">Un pictogramme</button>
-    <button type="button" class="onglet" id="onglet-photo" data-vue="photo" role="tab" aria-selected="false">Une photo</button>
+    <button type="button" class="onglet actif" id="onglet-picto" data-vue="picto" role="tab" aria-selected="true">Chercher une image</button>
+    <button type="button" class="onglet" id="onglet-photo" data-vue="photo" role="tab" aria-selected="false">Ma photo</button>
   </div>
 
   <section id="vue-picto">
     <form id="form-cherche">
       <label class="champ">
-        <span>Chercher dans ARASAAC</span>
+        <span>Chercher un mot</span>
         <div class="ligne-cherche">
-          <input type="search" id="mot-cherche" placeholder="pain, voiture, content…" autocomplete="off" enterkeyhint="search">
+          <span class="champ-cherche">
+            <input type="search" id="mot-cherche" placeholder="pain, voiture, content…" autocomplete="off" enterkeyhint="search">
+            <button type="button" class="vider-cherche" id="vider-cherche" aria-label="Effacer le mot cherché" hidden>✕</button>
+          </span>
           <button type="submit" class="btn btn-dire">Chercher</button>
         </div>
       </label>
@@ -236,6 +255,21 @@
   </div>
 </dialog>
 
+<!-- ===== Corriger une traduction ===== -->
+<dialog class="panneau" id="corriger" aria-label="Corriger la traduction">
+  <h2>Corriger la traduction</h2>
+  <p class="intro" id="corriger-intro"></p>
+  <div class="liste-corrections" id="liste-corrections"></div>
+  <p class="note-douce">
+    Les mots viennent d'ARASAAC et se trompent parfois de sens. Ta correction
+    est gardée sur cet appareil et servira partout dans l'application.
+  </p>
+  <div class="actions-reglages">
+    <button type="button" class="btn btn-sec" id="btn-annuler-corriger">Annuler</button>
+    <button type="button" class="btn btn-dire" id="btn-valider-corriger">Enregistrer</button>
+  </div>
+</dialog>
+
 <!-- ===== Vie privée ===== -->
 <dialog class="panneau" id="vie-privee" aria-label="Vie privée">
   <h2>Vie privée</h2>
@@ -255,11 +289,11 @@
   </div>
 </dialog>
 
-<script src="js/arasaac.js?v=2"></script>
-<script src="js/voix.js?v=2"></script>
-<script src="js/traduction.js?v=2"></script>
-<script src="js/perso.js?v=2"></script>
-<script src="js/tableaux.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/arasaac.js?v=3"></script>
+<script src="js/voix.js?v=3"></script>
+<script src="js/traduction.js?v=3"></script>
+<script src="js/perso.js?v=3"></script>
+<script src="js/tableaux.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>

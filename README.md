@@ -24,6 +24,12 @@ Par exemple : `je veux` → `manger` → `frites`. On avance d'idée en idée.
 En bas de l'écran, une barre qui ne change jamais : **Retour, oui, non, encore, fini, aide-moi**.
 Ce sont les mots dont on a besoin tout le temps, toujours au même endroit, sous le pouce.
 
+Chaque mot du message porte une **croix** : on peut en enlever un au milieu, pas
+seulement le dernier. Appuyer sur le mot lui-même le redit.
+
+La **loupe** en haut cherche une image parmi les 13 000 d'ARASAAC et l'ajoute au
+tableau **mes images**, où tu peux aussi mettre tes propres photos.
+
 ## Clair ou sombre
 
 Le bouton en haut à droite bascule entre le thème clair et le thème sombre.
@@ -51,7 +57,7 @@ Si l'appareil n'a pas de voix pour cette langue, le message s'affiche quand mêm
 
 ## Ajouter ses propres mots et ses photos
 
-Le tableau **« à moi »**, sur l'accueil, contient ce que tu ajoutes toi-même :
+Le tableau **« mes images »**, sur l'accueil, contient ce que tu ajoutes toi-même :
 
 - **un pictogramme ARASAAC** : tu cherches un mot, tu appuies sur le dessin ;
 - **une photo** : la maison du jeune, son éducateur, un objet précis de l'atelier.
@@ -60,6 +66,17 @@ La photo est réduite puis rangée dans la mémoire du navigateur. **Elle ne par
 Pense à demander l'accord de la personne photographiée.
 
 Pour retirer un ajout, rouvre « Ajouter » : la liste « Déjà ajoutés » est en bas.
+
+## Corriger une traduction
+
+Les mots traduits viennent d'ARASAAC et se trompent parfois de sens. Quand le
+message traduit s'affiche, le bouton **✎** à côté liste les mots employés et te
+laisse les corriger. La correction est gardée sur l'appareil et sert partout
+ensuite.
+
+Tu peux aussi **choisir la voix** de la deuxième langue : un appareil en propose
+souvent plusieurs, de qualités très différentes. Le bouton « Écouter cette voix »
+permet d'essayer avant de décider.
 
 ## Vie privée
 

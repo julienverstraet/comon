@@ -6,7 +6,7 @@
    3. un noyau de mots, en bas, qui ne change jamais.
 
    S'y ajoutent la deuxième langue (dire la même chose à quelqu'un qui ne
-   parle pas français) et le tableau « à moi » (ses propres pictos et photos). */
+   parle pas français) et le tableau « mes images » (pictogrammes cherchés et photos). */
 (function () {
   'use strict';
 
@@ -65,19 +65,19 @@
       return b;
     }
 
-    /* --- case « Ajouter » du tableau à moi --- */
+    /* --- case « Chercher une image » du tableau mes images --- */
     if (donnee.ajout) {
       b.className = 'case case-ajout';
-      b.setAttribute('aria-label', 'Ajouter un mot ou une photo');
-      var plus = document.createElement('span');
-      plus.className = 'plus';
-      plus.setAttribute('aria-hidden', 'true');
-      plus.textContent = '+';
+      b.setAttribute('aria-label', 'Chercher une image ou ajouter une photo');
+      b.innerHTML = '<svg class="loupe" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+        + '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/>'
+        + '<path d="M15.4 15.4 L21 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'
+        + '</svg>';
       var txt = document.createElement('span');
       txt.className = 'mot';
-      txt.textContent = 'Ajouter';
-      b.append(plus, txt);
-      b.addEventListener('click', ouvrirAjouter);
+      txt.textContent = 'Chercher une image';
+      b.appendChild(txt);
+      b.addEventListener('click', function () { ouvrirAjouter('picto'); });
       return b;
     }
 
@@ -164,34 +164,55 @@
 
   /* ============ La phrase en cours ============ */
 
-  function dessinerPhrase() {
+  function dessinerPhrase(garderVue) {
     elPhrase.querySelectorAll('.mot-phrase').forEach(function (n) { n.remove(); });
     elVide.hidden = phrase.length > 0;
 
-    phrase.forEach(function (m) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'mot-phrase';
-      b.setAttribute('role', 'listitem');
-      b.setAttribute('aria-label', m.mot);
+    phrase.forEach(function (m, rang) {
+      /* Deux boutons côte à côte : le mot, qu'on peut redire, et une croix
+         qui l'enlève. Un bouton ne peut pas en contenir un autre, d'où le
+         bloc qui les entoure. */
+      var bloc = document.createElement('div');
+      bloc.className = 'mot-phrase';
+      bloc.setAttribute('role', 'listitem');
+
+      var dire = document.createElement('button');
+      dire.type = 'button';
+      dire.className = 'mot-phrase-dire';
+      dire.setAttribute('aria-label', 'Redire ' + m.mot);
 
       if (m.src) {
         var img = document.createElement('img');
         img.src = m.src;
         img.alt = '';
         img.addEventListener('error', function () { img.style.display = 'none'; });
-        b.appendChild(img);
+        dire.appendChild(img);
       }
 
       var s = document.createElement('span');
       s.textContent = m.mot;
-      b.appendChild(s);
+      dire.appendChild(s);
+      dire.addEventListener('click', function () {
+        Voix.debloquer();
+        Voix.dire(m.mot);
+      });
 
-      b.addEventListener('click', function () { Voix.dire(m.mot); });
-      elPhrase.appendChild(b);
+      var croix = document.createElement('button');
+      croix.type = 'button';
+      croix.className = 'mot-phrase-x';
+      croix.textContent = '✕';
+      croix.setAttribute('aria-label', 'Enlever ' + m.mot);
+      croix.addEventListener('click', function () {
+        phrase.splice(rang, 1);
+        dessinerPhrase(true);          // on ne saute pas à la fin
+      });
+
+      bloc.append(dire, croix);
+      elPhrase.appendChild(bloc);
     });
 
-    elPhrase.scrollLeft = elPhrase.scrollWidth;
+    // en ajoutant un mot on suit la fin ; en en retirant un, on reste sur place
+    if (!garderVue) elPhrase.scrollLeft = elPhrase.scrollWidth;
 
     var vide = phrase.length === 0;
     $('btn-dire').disabled = vide;
@@ -275,6 +296,57 @@
     b.disabled = false;
   }
 
+  /* ---- Corriger une traduction ----
+     ARASAAC se trompe parfois de sens, et seul quelqu'un qui parle la
+     langue peut s'en apercevoir. On liste les mots du message en cours
+     et on les rend modifiables. */
+
+  function ouvrirCorrection() {
+    var code = Traduction.courante();
+    if (!code || !phrase.length) return;
+    var inf = Traduction.infos();
+
+    $('corriger-intro').textContent = 'Message en ' + (inf ? inf.fr : code)
+      + '. Corrige les mots qui ne vont pas, laisse les autres tels quels.';
+
+    var zone = $('liste-corrections');
+    zone.replaceChildren();
+    var vus = {};
+    phrase.forEach(function (m) {
+      if (!m.picto || vus[m.picto]) return;      // un mot répété, une seule ligne
+      vus[m.picto] = 1;
+
+      var ligne = document.createElement('label');
+      ligne.className = 'correction';
+
+      var fr = document.createElement('span');
+      fr.className = 'correction-fr';
+      fr.textContent = m.mot;
+
+      var inp = document.createElement('input');
+      inp.type = 'text';
+      inp.autocomplete = 'off';
+      inp.value = Traduction.mot(m.picto) || '';
+      inp.dataset.picto = m.picto;
+      if (inf && inf.rtl) inp.dir = 'rtl';
+
+      ligne.append(fr, inp);
+      zone.appendChild(ligne);
+    });
+
+    $('corriger').showModal();
+  }
+
+  function enregistrerCorrections() {
+    var code = Traduction.courante();
+    $('liste-corrections').querySelectorAll('input').forEach(function (inp) {
+      Traduction.definirMot(Number(inp.dataset.picto), inp.value, code);
+    });
+    $('corriger').close();
+    majEtiquettes();
+    direTraduit();                                // on redit le message corrigé
+  }
+
   /* ============ Navigation ============ */
 
   function courant() { return pile[pile.length - 1]; }
@@ -288,7 +360,7 @@
     afficher();
   }
 
-  /* Le tableau « à moi » est reconstruit à chaque affichage. */
+  /* Le tableau « mes images » est reconstruit à chaque affichage. */
   function casesPerso() {
     var out = [{ ajout: true }];
     Perso.liste().forEach(function (it) {
@@ -310,16 +382,26 @@
     elGrille.replaceChildren();
     tab.cases.forEach(function (d) { elGrille.appendChild(faireCase(d)); });
 
+    /* Le fil déborde vite sur un téléphone, et c'est la fin — l'endroit où
+       on se trouve — qui serait coupée. On ne montre donc que les deux
+       dernières étapes, précédées de « … » s'il y en avait d'autres. */
     elFil.replaceChildren();
-    pile.forEach(function (etape, i) {
-      if (i > 0) {
+    var visibles = pile.slice(-2);
+    if (pile.length > visibles.length) {
+      var pt = document.createElement('span');
+      pt.className = 'sep';
+      pt.textContent = '…';
+      elFil.appendChild(pt);
+    }
+    visibles.forEach(function (etape, i) {
+      if (i > 0 || pile.length > visibles.length) {
         var sep = document.createElement('span');
         sep.className = 'sep';
         sep.textContent = '›';
         elFil.appendChild(sep);
       }
       var s = document.createElement('span');
-      s.className = (i === pile.length - 1) ? 'ici' : '';
+      s.className = (i === visibles.length - 1) ? 'ici' : '';
       s.textContent = etape.titre;
       elFil.appendChild(s);
     });
@@ -331,8 +413,19 @@
 
   /* ============ Ajouter un mot à soi ============ */
 
-  function ouvrirAjouter() {
+  function ouvrirAjouter(vue) {
     Voix.debloquer();
+    changerVue(vue || 'picto');
+
+    /* On repart propre : ni le mot ni les résultats de la fois d'avant.
+       Retrouver l'ancienne recherche en rouvrant le panneau trompait. */
+    $('mot-cherche').value = '';
+    $('vider-cherche').hidden = true;
+    $('resultats').replaceChildren();
+    $('note-cherche').textContent = '';
+    $('mot-photo').value = '';
+    $('note-photo').textContent = '';
+
     majListeAjouts();
     if (!Perso.photosPossibles()) {
       /* Ouvert par double-clic (file://), le navigateur refuse le stockage
@@ -394,7 +487,7 @@
       b.append(img, s);
       b.addEventListener('click', function () {
         Perso.ajouterPicto(r.id, r.mot);
-        note.textContent = '« ' + r.mot + ' » ajouté dans « à moi ».';
+        note.textContent = '« ' + r.mot + ' » ajouté dans « mes images ».';
         majListeAjouts();
       });
       zone.appendChild(b);
@@ -413,7 +506,7 @@
     $('note-photo').textContent = 'Enregistrement…';
     try {
       await Perso.ajouterPhoto(fichier, mot);
-      $('note-photo').textContent = '« ' + mot + ' » ajouté dans « à moi ».';
+      $('note-photo').textContent = '« ' + mot + ' » ajouté dans « mes images ».';
       $('mot-photo').value = '';
       majListeAjouts();
     } catch (err) {
@@ -574,6 +667,47 @@
     setTimeout(majDiagnostic, 800);
   }
 
+  /* ---- Voix de la deuxième langue ----
+     Un appareil propose souvent plusieurs voix par langue, de qualités
+     très inégales. On les liste toutes et on laisse choisir, avec un
+     bouton pour écouter avant de décider. */
+
+  function remplirVoixLangue() {
+    var code = Traduction.courante();
+    var liste = code ? Traduction.voixDisponibles(code) : [];
+    var sel = $('choix-voix-langue');
+    $('champ-voix-langue').hidden = !liste.length;
+    $('btn-tester-langue').hidden = !liste.length;
+    sel.replaceChildren();
+    if (!liste.length) return;
+
+    var retenue = Traduction.voixRetenue(code);
+    var auto = document.createElement('option');
+    auto.value = '';
+    auto.textContent = 'automatique';
+    sel.appendChild(auto);
+    liste.forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = v.voiceURI;
+      o.textContent = v.name + ' (' + v.lang + ')';
+      if (retenue === v.voiceURI) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+
+  function ecouterVoixLangue() {
+    var code = Traduction.courante();
+    if (!code) return;
+    Voix.amorcer();                      // iOS : avant toute attente réseau
+    var v = Traduction.voixPour(code);
+    if (!v) return;
+    Traduction.charger([6009]).then(function () {
+      Voix.direAvec(Traduction.mot(6009) || 'Bonjour', v);
+    }).catch(function () {
+      Voix.direAvec('Bonjour', v);
+    });
+  }
+
   function appliquerTaille(t) {
     document.documentElement.dataset.taille = t;
     ecrire('taille', t);
@@ -618,7 +752,10 @@
     });
 
     $('btn-traduire').addEventListener('click', direTraduit);
-    $('bandeau-trad').addEventListener('click', direTraduit);
+    $('bandeau-dire').addEventListener('click', direTraduit);
+    $('btn-corriger').addEventListener('click', ouvrirCorrection);
+    $('btn-annuler-corriger').addEventListener('click', function () { $('corriger').close(); });
+    $('btn-valider-corriger').addEventListener('click', enregistrerCorrections);
 
     $('btn-retirer').addEventListener('click', function () {
       phrase.pop();
@@ -644,6 +781,7 @@
     $('btn-ouvrir-langue').addEventListener('click', function () {
       Voix.debloquer();
       majNoteLangue();
+      remplirVoixLangue();
       $('panneau-langue').showModal();
     });
     $('btn-fermer-langue').addEventListener('click', function () { $('panneau-langue').close(); });
@@ -696,6 +834,7 @@
       Traduction.choisir(e.target.value || null);
       if (!e.target.value) $('trad-etiquettes').checked = false;
       majNoteLangue();
+      remplirVoixLangue();
       majBoutonLangue();
       majBoutonTraduire();
       cacherBandeau();
@@ -708,6 +847,27 @@
     });
 
     // ---- ajouter ----
+    $('btn-ouvrir-images').addEventListener('click', function () { ouvrirAjouter('picto'); });
+
+    $('mot-cherche').addEventListener('input', function (e) {
+      $('vider-cherche').hidden = !e.target.value;
+    });
+
+    $('vider-cherche').addEventListener('click', function () {
+      var ch = $('mot-cherche');
+      ch.value = '';
+      $('vider-cherche').hidden = true;
+      $('resultats').replaceChildren();
+      $('note-cherche').textContent = '';
+      ch.focus();
+    });
+
+    $('choix-voix-langue').addEventListener('change', function (e) {
+      Traduction.choisirVoix(Traduction.courante(), e.target.value || null);
+      ecouterVoixLangue();
+    });
+    $('btn-tester-langue').addEventListener('click', ecouterVoixLangue);
+
     $('onglet-picto').addEventListener('click', function () { changerVue('picto'); });
     $('onglet-photo').addEventListener('click', function () { changerVue('photo'); });
     $('form-cherche').addEventListener('submit', chercherPictos);
@@ -725,7 +885,7 @@
     // la liste des voix peut arriver après coup (Android, iOS)
     Voix.auChangement(function () {
       if ($('reglages').open) remplirVoix();
-      if ($('panneau-langue').open) majNoteLangue();
+      if ($('panneau-langue').open) { majNoteLangue(); remplirVoixLangue(); }
     });
 
     // ---- clavier ----
