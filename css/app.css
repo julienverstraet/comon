@@ -497,6 +497,40 @@ html[data-taille="grand"] .case .mot { font-size: 18px; }
   letter-spacing: 0;
 }
 
+/* ---------- Retour à Com'Pass ---------- */
+
+/* Com'Pass est l'accueil des deux applications. Le lien se range à droite, à
+   côté du bouton de thème : à gauche, il concurrencerait la marque de Com'On.
+   Sur téléphone, il ne reste que le logo, pour laisser la barre respirer. */
+.lien-compass {
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px 6px 7px;
+  border: 2px solid var(--ui-bord);
+  border-radius: 12px;
+  background: var(--ui-bouton);
+  color: var(--ui-texte-doux);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* Le bouton de thème porte lui aussi margin-left:auto ; sans cette remise à
+   zéro, les deux marges se partagent l'espace et le lien flotte au milieu. */
+.lien-compass + .btn-theme { margin-left: 0; }
+.lien-compass svg { display: block; border-radius: 5px; }
+.lien-compass:hover { color: var(--ui-texte); border-color: var(--ui-bouton-bord-fort); }
+.lien-compass:active { transform: scale(0.95); }
+.lien-compass:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+
+@media (max-width: 480px) {
+  .lien-compass span { display: none; }
+  .lien-compass { padding: 6px 7px; }
+}
+
 /* ---------- Qui développe, et dans quel but ---------- */
 
 .appfoot {
