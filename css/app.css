@@ -1062,3 +1062,33 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
      occupent quand même toute la ligne */
   .btn-trad[hidden] { display: none !important; }
 }
+
+/* ---------- Planche dense : « les mots de base » ----------
+   Cette page doit se passer de navigation : plus on en voit d'un coup,
+   mieux elle remplit son rôle. Les cases descendent à 66 px — plus
+   grandes que celles du noyau, donc toujours visables au doigt — et on
+   passe de trois à cinq colonnes sur un téléphone. */
+
+.grille[data-dense] {
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  gap: 6px;
+}
+
+.grille[data-dense] .case {
+  aspect-ratio: 1 / 1.14;
+  border-width: 2px;
+  padding: 4px 2px 3px;
+}
+
+.grille[data-dense] .case .mot { font-size: 11.5px; line-height: 1.1; }
+.grille[data-dense] .mot-trad { font-size: 10px; }
+
+/* le repère « cette case ouvre une suite » n'a pas lieu d'être ici :
+   aucune case de cette planche n'ouvre quoi que ce soit */
+.grille[data-dense] .case[data-suite]::before,
+.grille[data-dense] .case[data-suite]::after { display: none; }
+
+@media (min-width: 560px) {
+  .grille[data-dense] { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+  .grille[data-dense] .case .mot { font-size: 13px; }
+}

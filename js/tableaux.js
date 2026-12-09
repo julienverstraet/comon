@@ -36,6 +36,15 @@
     return o;
   }
 
+  /* Une planche marquée `dense` s'affiche en cases plus petites : on en
+     voit davantage d'un coup d'œil, ce qui est tout l'intérêt d'une page
+     qui doit se passer de navigation. */
+  function dense(mot, picto, type, suite) {
+    var o = cat(mot, picto, type, suite);
+    o.dense = true;
+    return o;
+  }
+
   /* Le tableau « mes images » n'est pas écrit ici : l'application le
      remplit avec ce que l'utilisateur a cherché ou photographié. */
   function perso(mot, picto) {
@@ -339,9 +348,65 @@
     c('autre chose', 17054, 'outil')
   ];
 
+  /* ---------- Les mots de base ----------
+
+     Une page unique, sans aucune navigation : tout est à un appui.
+     C'est le palier qui manquait entre la barre du bas (6 mots) et
+     l'arborescence (216 mots) — celui des personnes qui ne parcourent
+     pas encore une arborescence, ou qui n'en ont pas la disponibilité
+     à cet instant.
+
+     36 mots, adaptés de l'Universal Core (Center for Literacy and
+     Disability Studies, UNC Chapel Hill). Ce n'est PAS une traduction
+     mot à mot : « in », « on », « up », « some », « it » n'ont pas
+     d'équivalent utile en CAA française. On garde le principe —
+     des mots qui se combinent et qui servent dans tous les contextes.
+
+     Ne pas gonfler cette planche. Sa valeur tient à ce qu'elle tient
+     sur un écran. Chaque ajout se paie sur tous les autres mots. */
+  var BASE = [
+    c('je', 2617, 'personne'),
+    c('veux', 5441, 'verbe'),
+    c('aime', 2418, 'verbe'),
+    c("aime pas", 37825, 'verbe'),
+    c('oui', 5583, 'oui'),
+    c('non', 5525, 'non'),
+    c('encore', 37163, 'outil'),
+    c('fini', 5358, 'outil'),
+    c('aide-moi', 4570, 'outil'),
+    c('attends', 8109, 'outil'),
+    c('stop', 8289, 'outil'),
+    c('tu', 2608, 'personne'),
+    c('ça', 7091, 'outil'),
+    c('ici', 5382, 'nom'),
+    c('tout', 5596, 'outil'),
+    c('autre chose', 17054, 'outil'),
+    c('aller', 2432, 'verbe'),
+    c('faire', 6190, 'verbe'),
+    c('manger', 2349, 'verbe'),
+    c('boire', 2276, 'verbe'),
+    c('jouer', 2439, 'verbe'),
+    c('donner', 17038, 'verbe'),
+    c('ouvrir', 6875, 'verbe'),
+    c('regarde', 2474, 'verbe'),
+    c('écoute', 2381, 'verbe'),
+    c('parler', 3345, 'verbe'),
+    c('je peux', 11750, 'verbe'),
+    c('mon tour', 7158, 'outil'),
+    c('je sais pas', 7180, 'outil'),
+    c('bon', 32340, 'nom'),
+    c('mal', 5504, 'nom'),
+    c('content', 3245, 'nom'),
+    c('quoi ?', 22620, 'question'),
+    c('où ?', 7764, 'question'),
+    c('qui ?', 9853, 'question'),
+    c('pourquoi ?', 24763, 'question')
+  ];
+
   /* ---------- Écran d'accueil ---------- */
 
   var ACCUEIL = [
+    dense('les mots de base', 6222, 'nom', BASE),
     c('je veux', 5441, 'verbe', JE_VEUX),
     c("j'aime", 2418, 'verbe', AIMER),
     c("j'aime pas", 37825, 'verbe', AIMER),

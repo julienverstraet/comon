@@ -152,7 +152,12 @@
 
     // Une case qui a une suite ouvre l'enchaînement d'idées.
     if (donnee.suite) {
-      pile.push({ titre: donnee.mot, cases: donnee.suite, perso: !!donnee.perso });
+      pile.push({
+        titre: donnee.mot,
+        cases: donnee.suite,
+        perso: !!donnee.perso,
+        dense: !!donnee.dense
+      });
       afficher();
     }
   }
@@ -391,6 +396,10 @@
   function afficher() {
     var tab = courant();
     if (tab.perso) tab.cases = casesPerso();
+
+    // une planche dense montre plus de mots à la fois (voir tableaux.js)
+    if (tab.dense) elGrille.dataset.dense = 'oui';
+    else delete elGrille.dataset.dense;
 
     elGrille.replaceChildren();
     tab.cases.forEach(function (d) { elGrille.appendChild(faireCase(d)); });
