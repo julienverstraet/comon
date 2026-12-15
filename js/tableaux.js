@@ -341,7 +341,6 @@
     c('la télé', 25498, 'nom'),
     c('dormir', 2369, 'verbe'),
     c('sortir', 2806, 'verbe'),
-    c('encore', 37163, 'outil'),
     c("c'est mon tour", 7158, 'outil'),
     c('arrêter', 7195, 'outil'),
     c('ranger', 2872, 'action'),

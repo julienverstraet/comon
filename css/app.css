@@ -867,17 +867,32 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
   position: absolute;
   top: -7px;
   right: -7px;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 2px solid var(--nom);
   border-radius: 50%;
   background: var(--non);
   color: #fff;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+/* La croix visible fait 32 px ; ce prolongement transparent porte la zone
+   touchable à 44 px, le confort visé par WCAG 2.5.5. Il s'étend vers
+   l'intérieur de la case, en bas et à gauche, jamais vers le mot voisin :
+   on ne peut donc pas effacer le mot d'à côté en visant mal. En échange,
+   le coin haut-droit du pictogramme efface au lieu de redire le mot — on
+   privilégie le geste qui corrige une erreur. */
+.mot-phrase-x::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
 }
 
 .mot-phrase-x:active { transform: scale(0.9); }
