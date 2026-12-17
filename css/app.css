@@ -1107,3 +1107,35 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
   .grille[data-dense] { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
   .grille[data-dense] .case .mot { font-size: 13px; }
 }
+
+/* ---------- Les icônes des boutons ----------
+   Chaque bouton porte une image autant qu'un mot : un libellé seul se lit,
+   une image se reconnaît — y compris par quelqu'un qui ne lit pas. Les
+   symboles sont définis en tête de index.html et repris ici par <use>.
+
+   Le porteur des symboles ne doit pas occuper de place ni disparaître : un
+   display:none casserait les <use> qui s'y réfèrent. */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Dans .btn, l'image se pose au-dessus du mot : c'est déjà la disposition des
+   boutons de la barre d'action (▶ Dire, ⌫ Effacer), et le nouveau venu ne
+   doit pas s'en écarter. */
+.ico {
+  flex: none;
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+/* Les onglets, eux, sont en ligne : l'image précède le mot. */
+.onglet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.onglet .ico { width: 19px; height: 19px; }
+
+@media (max-width: 480px) {
+  .ico { width: 20px; height: 20px; }
+}
