@@ -168,4 +168,14 @@ le fichier `LICENSE`, où il identifie le titulaire du copyright.
 
 ## Licence
 
-Le code est sous licence MIT. Les pictogrammes restent sous licence ARASAAC (CC BY-NC-SA).
+Le code de ce dépôt est sous licence **MIT**, au nom de Julien Verstraet — voir
+[LICENSE](LICENSE). N'importe qui peut l'utiliser, l'héberger, le modifier et le
+redistribuer, sans rien demander ni rien devoir ; en contrepartie il est fourni
+sans garantie.
+
+Com'On n'embarque **aucune bibliothèque tierce** : tout le code de ce dépôt est
+couvert par cette licence, sans exception.
+
+Les pictogrammes, eux, ne le sont pas. Ils restent sous **CC BY-NC-SA** — voir
+la section [Pictogrammes](#pictogrammes) ci-dessus. L'application n'en contient
+aucun : elle les télécharge au moment où elle les affiche.
