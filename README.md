@@ -47,7 +47,7 @@ de « Dire » : il affiche le message en grand dans cette langue et le prononce,
 que tu puisses tourner l'écran vers la personne en face.
 
 Tu peux aussi faire écrire le mot étranger **sous** le mot français sur chaque picto.
-Les deux restent affichés : le jeune lit sa langue, l'adulte qui l'accompagne lit le français.
+Les deux restent affichés : tu lis ta langue, l'adulte qui t'accompagne lit le français.
 
 Il n'y a **aucun traducteur en ligne** là-dedans. ARASAAC nomme déjà chaque dessin dans
 chaque langue : on demande simplement le nom du même dessin. Rien de ce que tu dis ne
@@ -60,7 +60,7 @@ Si l'appareil n'a pas de voix pour cette langue, le message s'affiche quand mêm
 Le tableau **« mes images »**, sur l'accueil, contient ce que tu ajoutes toi-même :
 
 - **un pictogramme ARASAAC** : tu cherches un mot, tu appuies sur le dessin ;
-- **une photo** : la maison du jeune, son éducateur, un objet précis de l'atelier.
+- **une photo** : ta maison, ton éducateur, un objet précis de l'atelier.
 
 La photo est réduite puis rangée dans la mémoire du navigateur. **Elle ne part nulle part.**
 Pense à demander l'accord de la personne photographiée.
