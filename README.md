@@ -27,6 +27,15 @@ Ce sont les mots dont on a besoin tout le temps, toujours au même endroit, sous
 Chaque mot du message porte une **croix** : on peut en enlever un au milieu, pas
 seulement le dernier. Appuyer sur le mot lui-même le redit.
 
+**Taper vite ne fait plus zoomer l'écran.** Sur un iPhone, deux tapes
+rapprochées grossissent la page autour du point touché — et taper vite,
+c'est tout le geste d'ici : une case, puis une autre, pour faire une phrase.
+Les cases étaient déjà protégées ; le fond de la grille ne l'était pas, et
+une tape qui les ratait de trois pixels comptait quand même. La règle est
+maintenant sur toute la page. **Le zoom à deux doigts reste disponible** :
+c'est lui qui sert à grossir les images, et seul le double-tape est retiré.
+La même règle est dans les cinq applications.
+
 La **loupe** en haut cherche une image parmi les 13 000 d'ARASAAC et l'ajoute au
 tableau **mes images**, où tu peux aussi mettre tes propres photos.
 
