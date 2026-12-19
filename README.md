@@ -88,7 +88,15 @@ permet d'essayer avant de décider.
 
 - **Aucun compte, aucun serveur, aucun cookie, aucune mesure d'audience.**
 - Les réglages (voix, vitesse) restent dans le navigateur de l'appareil.
-- La voix est celle de l'appareil : **aucun son ne part sur Internet**.
+- La voix est celle de l'appareil, et **les voix locales sont proposées en
+  premier** : le choix automatique tombe sur l'une d'elles dès qu'il en existe
+  une, et rien de ce que vous composez ne quitte alors l'appareil.
+  **Mais certaines voix n'en sont pas.** Chrome en expose qui sont fabriquées
+  sur Internet — les « Google… » : avec celles-là, le texte à prononcer part
+  chez son fournisseur. Elles ne sont pas interdites, parce que sur un appareil
+  qui n'en aurait pas d'autres, les écarter rendrait l'application muette, ce
+  qui serait pire. Elles portent donc la mention **« passe par Internet »**
+  dans la liste des voix, et un message le rappelle si vous en choisissez une.
 - Les images viennent d'ARASAAC. L'appareil les télécharge directement : ces demandes ne
   contiennent **que des mots de vocabulaire**, jamais qui vous êtes ni ce que vous dites.
 

@@ -586,6 +586,17 @@
 
   /* ============ Réglages ============ */
 
+  /* Le nom d'une voix, et s'il y a lieu la mention qu'elle passe par
+     Internet. Une voix réseau — les « Google … » de Chrome — envoie le
+     texte à prononcer chez son fournisseur : c'est un choix que l'on peut
+     faire, mais pas sans le savoir. La mention est dans le libellé même
+     de l'option, donc elle suit la voix dans les deux listes et jusque
+     dans ce que lit un lecteur d'écran. */
+  function etiquetteVoix(v) {
+    return v.name + ' (' + v.lang + ')' +
+      (Voix.estLocale(v) ? '' : ' — passe par Internet');
+  }
+
   function remplirVoix() {
     var sel = $('choix-voix');
     var liste = Voix.liste();
@@ -607,7 +618,7 @@
     liste.forEach(function (v) {
       var o = document.createElement('option');
       o.value = v.voiceURI;
-      o.textContent = v.name + ' (' + v.lang + ')';
+      o.textContent = etiquetteVoix(v);
       if (actuelle && v.voiceURI === actuelle.voiceURI) o.selected = true;
       sel.appendChild(o);
     });
@@ -615,6 +626,13 @@
     if (!liste.some(function (v) { return v.lang.slice(0, 2) === 'fr'; })) {
       $('note-voix').textContent =
         'Aucune voix française sur cet appareil. Tu peux en ajouter une dans les réglages du téléphone.';
+    } else if (!Voix.estLocale(actuelle)) {
+      /* Dit seulement quand c'est le cas. Un avertissement permanent finit
+         par ne plus être lu, et la plupart des appareils n'ont que des
+         voix locales. */
+      $('note-voix').textContent =
+        'La voix choisie est fabriquée sur Internet : le texte des messages part alors ' +
+        'chez son fournisseur. Les voix sans cette mention restent sur l’appareil.';
     }
   }
 
@@ -732,7 +750,7 @@
     liste.forEach(function (v) {
       var o = document.createElement('option');
       o.value = v.voiceURI;
-      o.textContent = v.name + ' (' + v.lang + ')';
+      o.textContent = etiquetteVoix(v);
       if (retenue === v.voiceURI) o.selected = true;
       sel.appendChild(o);
     });

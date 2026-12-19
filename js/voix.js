@@ -1,9 +1,36 @@
 /* voix.js — lecture à voix haute.
 
    On utilise la synthèse vocale intégrée au navigateur (speechSynthesis) :
-   gratuite, déjà installée, et surtout **rien ne part sur Internet**.
-   Les voix disponibles dépendent de l'appareil, donc on ne suppose jamais
-   qu'une voix précise existe : on propose la liste réelle.
+   gratuite, et déjà installée. Les voix disponibles dépendent de
+   l'appareil, donc on ne suppose jamais qu'une voix précise existe : on
+   propose la liste réelle.
+
+   ---- Ce fichier a longtemps affirmé « rien ne part sur Internet ». ----
+
+   C'était une approximation, et elle était fausse. La plupart des voix
+   sont bien synthétisées sur l'appareil, mais Chrome en expose aussi qui
+   ne le sont pas — les « Google … » : le texte à prononcer part chez
+   Google, et l'audio revient. Avec une voix pareille, chaque message
+   composé ici sortirait de l'appareil.
+
+   On ne peut pas les écarter comme le fait Fun'On pour ses annonces de
+   station : là-bas la voix est un agrément, ici elle est la fonction même
+   de l'application. Sur un appareil qui n'aurait que des voix réseau, les
+   interdire reviendrait à rendre Com'On muet — ce qui est pire.
+
+   Trois mesures, donc, plutôt qu'une interdiction :
+
+   - les voix locales passent DEVANT dans la liste, à langue égale. Le
+     choix automatique tombe donc sur une voix locale dès qu'il en existe
+     une, et c'est ce que presque tout le monde gardera ;
+   - estLocale() permet de le DIRE dans l'interface, à côté de chaque voix
+     concernée. Qui choisit une voix réseau doit le savoir ;
+   - un choix déjà enregistré est respecté, réseau ou non : c'est celui de
+     la personne, pas le nôtre.
+
+   Le drapeau localService manque sur quelques moteurs. On ne peut alors
+   que constater qu'il ne dit pas le contraire : la voix est traitée comme
+   locale, et on ne prétend pas en savoir plus.
 
    iPhone et iPad (tous les navigateurs y compris Brave, Chrome et Firefox
    reposent sur WebKit) ont trois pièges, qui ont tous été rencontrés :
@@ -44,13 +71,22 @@
     auditeurs.forEach(function (f) { f(voix, choisie); });
   }
 
-  /* Range les voix de la langue demandée en premier. */
+  /* Locale, sauf preuve du contraire. Voir l'en-tête du fichier. */
+  function estLocale(v) { return !v || v.localService !== false; }
+
+  /* Range les voix de la langue demandée en premier, puis les locales
+     avant celles qui passent par Internet. Cet ordre n'est pas cosmétique :
+     c'est lui qui décide la voix retenue par défaut, puisqu'on prend la
+     première de la langue. */
   function trier(liste, langue) {
     var pref = (langue || 'fr').slice(0, 2);
     return liste.slice().sort(function (a, b) {
       var aa = a.lang.slice(0, 2) === pref ? 0 : 1;
       var bb = b.lang.slice(0, 2) === pref ? 0 : 1;
       if (aa !== bb) return aa - bb;
+      var la = estLocale(a) ? 0 : 1;
+      var lb = estLocale(b) ? 0 : 1;
+      if (la !== lb) return la - lb;
       return a.name.localeCompare(b.name);
     });
   }
@@ -173,6 +209,8 @@
       disponible: dispo,
       nbVoix: voix.length,
       nbVoixFr: fr.length,
+      nbVoixReseau: voix.filter(function (v) { return !estLocale(v); }).length,
+      choisieEstLocale: estLocale(choisie),
       voixChoisie: choisie ? (choisie.name + ' (' + choisie.lang + ')') : 'aucune',
       enCours: dispo ? (synth.speaking ? 'oui' : 'non') : '—',
       enPause: dispo ? (synth.paused ? 'oui' : 'non') : '—',
@@ -185,6 +223,7 @@
     disponible: function () { return dispo; },
     liste: function () { return voix; },
     courante: function () { return choisie; },
+    estLocale: estLocale,
     choisir: function (uri) {
       var v = voix.find(function (x) { return x.voiceURI === uri; });
       if (v) {
