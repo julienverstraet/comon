@@ -7,7 +7,7 @@
 <meta name="description" content="Com'On — communiquer avec des pictogrammes et une voix de synthèse.">
 <title>Com'On</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27%231C9C4D%27/%3E%3Crect x=%275%27 y=%278%27 width=%2722%27 height=%2714%27 rx=%274%27 fill=%27white%27/%3E%3Cpath d=%27M10 22 L10 27 L15.5 22 Z%27 fill=%27white%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/app.css?v=13">
+<link rel="stylesheet" href="css/app.css?v=14">
 </head>
 <body>
 
@@ -98,6 +98,11 @@
   </button>
 </div>
 
+<div id="etat-voix" role="status" hidden></div>
+<dialog id="montrer" class="panneau" aria-label="Mon message">
+  <p id="message-grand"></p>
+  <form method="dialog"><button class="btn btn-sec">Fermer</button></form>
+</dialog>
 <!-- ===== Barre de phrase : ce qu'on est en train de dire ===== -->
 <header class="barre-phrase">
   <div class="phrase" id="phrase" role="list" aria-label="Message en cours">
@@ -269,6 +274,7 @@
   </div>
 
   <section id="vue-picto">
+    <p class="note-douce">Le mot recherché est envoyé à ARASAAC. Évite les noms et les adresses.</p>
     <form id="form-cherche">
       <label class="champ">
         <span>Chercher un mot</span>
@@ -299,6 +305,7 @@
     <p class="note" id="note-photo"></p>
   </section>
 
+  <p class="note" role="alert" id="erreur-ajout"></p>
   <div class="mes-ajouts" id="mes-ajouts" hidden>
     <h3>Déjà ajoutés</h3>
     <div class="liste-ajouts" id="liste-ajouts"></div>
@@ -327,19 +334,9 @@
 <!-- ===== Vie privée ===== -->
 <dialog class="panneau" id="vie-privee" aria-label="Vie privée">
   <h2>Vie privée</h2>
-  <p>Com'On <strong>ne crée aucun compte</strong> et <strong>n'envoie rien sur Internet</strong> à ton sujet.</p>
-  <p>Ce que tu dis avec l'application reste sur ton appareil. Tes réglages (voix, vitesse, langue)
-     sont enregistrés dans ton navigateur, et nulle part ailleurs.</p>
-  <p><strong>Les photos que tu ajoutes ne quittent jamais l'appareil.</strong> Elles sont rangées
-     dans la mémoire du navigateur. Effacer les données du site les supprime définitivement.</p>
-  <p>La voix est celle de ton appareil, et celles qui y sont installées sont proposées en
-     premier : avec l'une d'elles, <strong>rien de ce que tu écris ne quitte l'appareil</strong>.
-     Mais certains navigateurs proposent aussi des voix <strong>fabriquées sur Internet</strong>
-     — elles portent la mention « passe par Internet » dans la liste des voix. Avec celles-là, le
-     texte à prononcer part chez son fournisseur. Elles ne sont pas interdites : sur un appareil
-     qui n'en aurait pas d'autres, les écarter rendrait l'application muette.</p>
-  <p>Les images viennent d'ARASAAC (gouvernement d'Aragon). Ton appareil les télécharge directement :
-     ces demandes ne contiennent <strong>que des mots de vocabulaire</strong>, jamais qui tu es ni ce que tu dis.</p>
+  <p>Com'On fonctionne sans compte. Tes réglages et tes photos sont conservés dans le navigateur. Les autres personnes qui utilisent le même profil peuvent les retrouver.</p>
+  <p>Les photos restent sur l’appareil. Les recherches de mots, les images de pictogrammes et leurs traductions passent par ARASAAC. Évite les noms et les adresses dans les recherches.</p>
+  <p>Seules les voix signalées comme locales par le navigateur sont choisies automatiquement. Pour une voix distante ou d’origine inconnue, l’application demande ton accord dans les réglages. Le fournisseur pourrait recevoir tout texte lu, y compris les légendes de photos. Recharge la page pour retirer cet accord.</p>
   <p>La traduction se fait avec les mots qu'ARASAAC attache à chaque dessin :
      <strong>aucune phrase n'est envoyée à un service de traduction</strong>.</p>
   <p>Aucun cookie, aucune mesure d'audience, aucun traceur.</p>
@@ -348,12 +345,12 @@
   </div>
 </dialog>
 
-<script src="js/arasaac.js?v=13"></script>
-<script src="js/voix.js?v=13"></script>
-<script src="js/corrections.js?v=13"></script>
-<script src="js/traduction.js?v=13"></script>
-<script src="js/perso.js?v=13"></script>
-<script src="js/tableaux.js?v=13"></script>
-<script src="js/app.js?v=13"></script>
+<script src="js/arasaac.js?v=14"></script>
+<script src="js/voix.js?v=14"></script>
+<script src="js/corrections.js?v=14"></script>
+<script src="js/traduction.js?v=14"></script>
+<script src="js/perso.js?v=14"></script>
+<script src="js/tableaux.js?v=14"></script>
+<script src="js/app.js?v=14"></script>
 </body>
 </html>

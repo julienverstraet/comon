@@ -260,6 +260,7 @@
   /* Le bouton de la barre du haut montre la langue choisie, pour qu'on
      voie d'un coup d'œil qu'une deuxième langue est active. */
   function majBoutonLangue() {
+    etatVoix();
     var code = Traduction.courante();
     var b = $('btn-ouvrir-langue');
     var inf = Traduction.infos();
@@ -306,10 +307,10 @@
 
     var voix = Traduction.voixPour(code);
     if (voix) {
-      Voix.direAvec(texte, voix);
+      Voix.direAvec(texte, voix, null, code);
     } else {
       $('bandeau-langue').textContent =
-        (inf ? inf.nom : code) + ' — pas de voix sur cet appareil';
+        (inf ? inf.nom : code) + ' — aucune voix disponible ou autorisée';
     }
     b.disabled = false;
   }
@@ -529,8 +530,8 @@
       s.textContent = r.mot;
       b.append(img, s);
       b.addEventListener('click', function () {
-        Perso.ajouterPicto(r.id, r.mot);
-        note.textContent = '« ' + r.mot + ' » ajouté dans « mes images ».';
+        var ok = Perso.ajouterPicto(r.id, r.mot);
+        note.textContent = !ok ? 'Disponible pour cette séance seulement. Réessaie dans la liste.' : '« ' + r.mot + ' » ajouté dans « mes images ».';
         majListeAjouts();
       });
       zone.appendChild(b);
@@ -548,11 +549,12 @@
     }
     $('note-photo').textContent = 'Enregistrement…';
     try {
-      await Perso.ajouterPhoto(fichier, mot);
-      $('note-photo').textContent = '« ' + mot + ' » ajouté dans « mes images ».';
+      var ok = await Perso.ajouterPhoto(fichier, mot);
+      $('note-photo').textContent = !ok ? 'Photo disponible pour cette séance seulement.' : '« ' + mot + ' » ajouté dans « mes images ».';
       $('mot-photo').value = '';
       majListeAjouts();
     } catch (err) {
+      majListeAjouts();
       $('note-photo').textContent = 'Photo non enregistrée : ' + err.message;
     }
   }
@@ -569,17 +571,38 @@
       img.src = it.src;
       img.alt = '';
       var s = document.createElement('span');
-      s.textContent = it.mot;
+      s.textContent = it.mot + (it.temporaire ? ' · Cette séance seulement' : '');
       var x = document.createElement('button');
       x.type = 'button';
       x.className = 'btn-retirer-ajout';
       x.textContent = '✕';
       x.setAttribute('aria-label', 'Retirer ' + it.mot);
       x.addEventListener('click', async function () {
-        await Perso.retirer(it.uid);
+        x.disabled = true;
+        if (retry) retry.disabled = true;
+        var ok = await Perso.retirer(it.uid);
         majListeAjouts();
+        $('erreur-ajout').textContent = ok ? '' : 'Retrait impossible. Vérifie le stockage et réessaie.';
       });
-      l.append(img, s, x);
+      l.append(img, s);
+      var retry;
+      if (it.temporaire) {
+        retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn-sec';
+        retry.textContent = 'Réessayer';
+        retry.addEventListener('click', async function () {
+          x.disabled = retry.disabled = true;
+          try {
+            var ok = await Perso.reessayer(it.uid);
+            $('erreur-ajout').textContent = ok ? '' : 'Enregistrement impossible. Vérifie la mémoire disponible.';
+            if (ok) { $('note-cherche').textContent = ''; $('note-photo').textContent = ''; }
+          } catch (e) { $('erreur-ajout').textContent = e.message; }
+          majListeAjouts();
+        });
+        l.appendChild(retry);
+      }
+      l.appendChild(x);
       zone.appendChild(l);
     });
   }
@@ -593,8 +616,29 @@
      de l'option, donc elle suit la voix dans les deux listes et jusque
      dans ce que lit un lecteur d'écran. */
   function etiquetteVoix(v) {
-    return v.name + ' (' + v.lang + ')' +
-      (Voix.estLocale(v) ? '' : ' — passe par Internet');
+    return v.name + ' (' + v.lang + ') — ' + (Voix.estLocale(v) ? 'sur cet appareil' :
+      v.localService === false ? 'passe par Internet' : 'origine inconnue');
+  }
+
+  function accordVoix(uri, usage) {
+    var v = Voix.liste().find(function (x) { return x.voiceURI === uri; });
+    if (uri && !v) return false;
+    if (v && !Voix.estLocale(v) && !confirm(etiquetteVoix(v) +
+        '\nLe fournisseur de cette voix peut recevoir les mots et les messages, y compris les légendes de photos. Évite les informations personnelles. Autoriser cette voix pour cet onglet jusqu’au rechargement ?')) return false;
+    Voix.autoriser(v, usage);
+    return true;
+  }
+
+  function etatVoix() {
+    var v = Voix.courante(), b = $('btn-dire');
+    b.querySelector('.lbl').textContent = v ? 'Dire' : 'Montrer';
+    b.setAttribute('aria-label', v ? 'Dire le message à voix haute' : 'Montrer le message en grand');
+    var note = $('etat-voix');
+    var autre = Traduction.courante() && Traduction.voixPour(Traduction.courante());
+    var externe = (v && !Voix.estLocale(v)) || (autre && !Voix.estLocale(autre));
+    note.textContent = (!v ? 'Message à montrer · Voix dans Réglages. ' : '') +
+      (externe ? 'Voix externe possible · Évite les informations personnelles.' : '');
+    note.hidden = !note.textContent;
   }
 
   function remplirVoix() {
@@ -602,7 +646,9 @@
     var liste = Voix.liste();
     var actuelle = Voix.courante();
     sel.replaceChildren();
-
+    sel.disabled = !liste.length;
+    $('btn-tester-voix').disabled = !actuelle;
+    if (!actuelle) sel.appendChild(new Option('Montrer le message sans voix', ''));
     if (!Voix.disponible()) {
       $('note-voix').textContent =
         'Ce navigateur ne sait pas lire à voix haute. Essaie Chrome ou Safari.';
@@ -623,17 +669,9 @@
       sel.appendChild(o);
     });
 
-    if (!liste.some(function (v) { return v.lang.slice(0, 2) === 'fr'; })) {
-      $('note-voix').textContent =
-        'Aucune voix française sur cet appareil. Tu peux en ajouter une dans les réglages du téléphone.';
-    } else if (!Voix.estLocale(actuelle)) {
-      /* Dit seulement quand c'est le cas. Un avertissement permanent finit
-         par ne plus être lu, et la plupart des appareils n'ont que des
-         voix locales. */
-      $('note-voix').textContent =
-        'La voix choisie est fabriquée sur Internet : le texte des messages part alors ' +
-        'chez son fournisseur. Les voix sans cette mention restent sur l’appareil.';
-    }
+    if (!actuelle) $('note-voix').textContent = 'Aucune voix française locale trouvée. Tu peux montrer ton message ou choisir une voix.';
+    else if (!Voix.estLocale(actuelle)) $('note-voix').textContent =
+      'Le fournisseur peut recevoir le texte. Recharge la page pour revenir aux voix locales.';
   }
 
   function remplirLangues() {
@@ -660,7 +698,7 @@
     var inf = Traduction.infos();
     note.textContent = Traduction.voixPour(code)
       ? ''
-      : 'Pas de voix ' + (inf ? inf.fr : code) + ' sur cet appareil : le message s\u2019affichera en grand, sans être dit.';
+      : 'Pas de voix autorisée en ' + (inf ? inf.fr : code) + ' sur cet appareil : le message s\u2019affichera en grand, sans être dit.';
   }
 
   /* ---- Thème clair / sombre ----
@@ -751,7 +789,7 @@
       var o = document.createElement('option');
       o.value = v.voiceURI;
       o.textContent = etiquetteVoix(v);
-      if (retenue === v.voiceURI) o.selected = true;
+      if (retenue === v.voiceURI && Voix.permise(v, code)) o.selected = true;
       sel.appendChild(o);
     });
   }
@@ -763,9 +801,9 @@
     var v = Traduction.voixPour(code);
     if (!v) return;
     Traduction.charger([6009]).then(function () {
-      Voix.direAvec(Traduction.mot(6009) || 'Bonjour', v);
+      Voix.direAvec(Traduction.mot(6009) || 'Bonjour', v, null, code);
     }).catch(function () {
-      Voix.direAvec('Bonjour', v);
+      Voix.direAvec('Bonjour', v, null, code);
     });
   }
 
@@ -809,7 +847,13 @@
       if (!phrase.length) return;
       var b = $('btn-dire');
       b.classList.add('parle');
-      Voix.dire(texteDuMessage(), function () { b.classList.remove('parle'); });
+      Voix.dire(texteDuMessage(), function (ok) {
+        b.classList.remove('parle');
+        if (ok === false && phrase.length && !$('montrer').open) {
+          $('message-grand').textContent = texteDuMessage();
+          $('montrer').showModal();
+        }
+      });
     });
 
     $('btn-traduire').addEventListener('click', direTraduit);
@@ -855,7 +899,10 @@
     $('btn-fermer-vie-privee').addEventListener('click', function () { $('vie-privee').close(); });
 
     $('choix-voix').addEventListener('change', function (e) {
+      if (!accordVoix(e.target.value, 'principal')) { remplirVoix(); return; }
       Voix.choisir(e.target.value);
+      remplirVoix();
+      etatVoix();
       Voix.dire('Bonjour');
     });
 
@@ -924,7 +971,10 @@
     });
 
     $('choix-voix-langue').addEventListener('change', function (e) {
+      if (!accordVoix(e.target.value, Traduction.courante())) { remplirVoixLangue(); return; }
       Traduction.choisirVoix(Traduction.courante(), e.target.value || null);
+      majNoteLangue();
+      etatVoix();
       ecouterVoixLangue();
     });
     $('btn-tester-langue').addEventListener('click', ecouterVoixLangue);
@@ -945,13 +995,14 @@
 
     // la liste des voix peut arriver après coup (Android, iOS)
     Voix.auChangement(function () {
+      etatVoix();
       if ($('reglages').open) remplirVoix();
       if ($('panneau-langue').open) { majNoteLangue(); remplirVoixLangue(); }
     });
 
     // ---- clavier ----
     document.addEventListener('keydown', function (e) {
-      if (e.target.matches('input, select, textarea')) return;
+      if (document.querySelector('dialog[open]') || e.target.matches('input, select, textarea')) return;
       if (e.key === 'Escape' && pile.length > 1) { remonter(); e.preventDefault(); }
       if (e.key === 'Backspace') { phrase.pop(); dessinerPhrase(); e.preventDefault(); }
       if (e.key === 'Enter' && e.ctrlKey) { $('btn-dire').click(); e.preventDefault(); }

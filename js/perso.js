@@ -34,8 +34,16 @@
     if (!Array.isArray(items)) items = [];
   }
 
-  function enregistrer() {
-    try { localStorage.setItem(CLE, JSON.stringify(items)); } catch (e) {}
+  // Les mots temporaires restent utilisables. Aucune référence photo
+  // n'est enregistrée avant la réussite de la transaction IndexedDB.
+  var temporaires = new Set();
+  function enregistrer(liste) {
+    try {
+      localStorage.setItem(CLE, JSON.stringify(liste.filter(function (it) {
+        return !temporaires.has(it.uid);
+      })));
+      return true;
+    } catch (e) { return false; }
   }
 
   function uid() {
@@ -83,19 +91,18 @@
       var tx = bdd.transaction(STORE, 'readwrite');
       tx.objectStore(STORE).put(dataUrl, cle);
       tx.oncomplete = function () { images[cle] = dataUrl; resolve(); };
-      tx.onerror = function () { reject(tx.error || new Error('écriture impossible')); };
+      tx.onabort = tx.onerror = function () { reject(tx.error || new Error('écriture impossible')); };
     });
   }
 
   function effacerPhoto(cle) {
+    if (!bdd) return Promise.resolve(false);
     return new Promise(function (resolve) {
-      delete images[cle];
-      if (!bdd) return resolve();
       var tx = bdd.transaction(STORE, 'readwrite');
       tx.objectStore(STORE).delete(cle);
-      tx.oncomplete = function () { resolve(); };
-      tx.onerror = function () { resolve(); };
-    });
+      tx.oncomplete = function () { resolve(true); };
+      tx.onabort = function () { resolve(false); };
+    }).catch(function () { return false; });
   }
 
   /* Redimensionne la photo avant de la ranger : une photo de téléphone
@@ -139,7 +146,7 @@
   function liste() {
     return items.map(function (it) {
       return {
-        uid: it.uid,
+        uid: it.uid, temporaire: temporaires.has(it.uid),
         mot: it.mot,
         picto: it.picto || null,
         photo: it.photo || null,
@@ -148,29 +155,62 @@
     }).filter(function (it) { return !!it.src; });
   }
 
+  async function sauver(it) {
+    if (it.photo) {
+      try { await ecrirePhoto(it.uid, images[it.uid]); }
+      catch (e) { return false; }
+    }
+    temporaires.delete(it.uid);
+    var ok = enregistrer(items);
+    if (!ok) {
+      temporaires.add(it.uid);
+      if (it.photo && !await effacerPhoto(it.uid)) {
+        throw new Error('Une copie locale de la photo reste à retirer. Réessaie avant de fermer.');
+      }
+    }
+    return ok;
+  }
+
   function ajouterPicto(pictoId, mot) {
-    items.push({ uid: uid(), mot: String(mot || '').trim() || 'mot', picto: pictoId });
-    enregistrer();
+    var it = { uid: uid(), mot: String(mot || '').trim() || 'mot', picto: pictoId };
+    items.push(it);
+    var ok = enregistrer(items);
+    if (!ok) temporaires.add(it.uid);
     previent();
+    return ok;
   }
 
   async function ajouterPhoto(fichier, mot) {
-    if (!photosDispo || !bdd) throw new Error('Ce navigateur ne peut pas enregistrer de photo.');
+    if (!photosDispo || !bdd) throw new Error('Photos indisponibles dans ce navigateur.');
     var dataUrl = await reduire(fichier);
-    var cle = uid();
-    await ecrirePhoto(cle, dataUrl);
-    items.push({ uid: cle, mot: String(mot || '').trim() || 'photo', photo: cle });
-    enregistrer();
-    previent();
+    var cle = uid(), it = { uid: cle, mot: String(mot || '').trim() || 'photo', photo: cle };
+    images[cle] = dataUrl;
+    temporaires.add(cle);
+    items.push(it);
+    try { return await sauver(it); } finally { previent(); }
   }
 
   async function retirer(id) {
-    var i = items.findIndex(function (x) { return x.uid === id; });
-    if (i < 0) return;
-    if (items[i].photo) await effacerPhoto(items[i].photo);
-    items.splice(i, 1);
-    enregistrer();
+    var it = items.find(function (x) { return x.uid === id; });
+    if (!it) return true;
+    if (!temporaires.has(id) && !enregistrer(items.filter(function (x) { return x !== it; }))) return false;
+    if (it.photo && !await effacerPhoto(it.photo)) {
+      if (!enregistrer(items)) temporaires.add(id);
+      return false;
+    }
+    delete images[id];
+    temporaires.delete(id);
+    items = items.filter(function (x) { return x !== it; });
     previent();
+    return true;
+  }
+
+  async function reessayer(id) {
+    var it = items.find(function (x) { return x.uid === id; });
+    if (!it || !temporaires.has(id)) return true;
+    var ok = await sauver(it);
+    previent();
+    return ok;
   }
 
   global.Perso = {
@@ -178,7 +218,7 @@
     liste: liste,
     ajouterPicto: ajouterPicto,
     ajouterPhoto: ajouterPhoto,
-    retirer: retirer,
+    retirer: retirer, reessayer: reessayer,
     photosPossibles: function () { return photosDispo && !!bdd; },
     auChangement: function (f) { auditeurs.push(f); }
   };

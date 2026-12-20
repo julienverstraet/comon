@@ -1173,3 +1173,11 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
 @media (max-width: 480px) {
   .ico { width: 20px; height: 20px; }
 }
+
+
+.btn-fil { min-width:44px; min-height:44px; flex-shrink:0; }
+#etat-voix { text-align:center; font-size:.875rem; padding:.3rem .6rem; }
+#message-grand { font-size:clamp(2rem,7vw,5rem); line-height:1.2; font-weight:700; overflow-wrap:anywhere; }
+#erreur-ajout:not(:empty) { border-inline-start:4px solid currentColor; padding:.6rem; }
+#liste-ajouts .ajout { flex-wrap:wrap; }
+#liste-ajouts .btn-retirer-ajout { min-width:44px; min-height:44px; }

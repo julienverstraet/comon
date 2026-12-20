@@ -198,35 +198,20 @@
   function choisirVoix(code, uri) {
     if (!code) return;
     voixChoisies[code] = uri || null;
+    if (uri && !voixDisponibles(code).some(function (v) { return v.voiceURI === uri && Voix.estLocale(v); })) return;
     try {
       if (uri) localStorage.setItem('comon.voix.' + code, uri);
       else localStorage.removeItem('comon.voix.' + code);
     } catch (e) {}
   }
 
-  /* Voix à employer : celle que l'utilisateur a choisie, sinon celle que
-     le système désigne par défaut pour cette langue, sinon la première.
-
-     À une nuance près, ajoutée en même temps que la mention « passe par
-     Internet » : à défaut de choix explicite, on préfère une voix locale.
-     La voix que le système désigne par défaut peut être une voix réseau —
-     c'est le cas sur Chrome — et l'on enverrait alors le message traduit
-     chez un tiers sans que personne l'ait demandé. Un choix explicite,
-     lui, est toujours respecté : c'est celui de la personne, pas le
-     nôtre. Et si l'appareil n'a que des voix réseau, on en prend quand
-     même une : muet serait pire. */
+  /* Le choix automatique ne lit qu'avec une voix locale. */
   function voixPour(code) {
     code = code || langue;
-    var liste = voixDisponibles(code);
-    if (!liste.length) return null;
-    var locale = function (x) { return !global.Voix || Voix.estLocale(x); };
-    var uri = memoVoix(code);
-    var v = uri && liste.find(function (x) { return x.voiceURI === uri; });
-    return v
-      || liste.find(function (x) { return x.default && locale(x); })
-      || liste.find(locale)
-      || liste.find(function (x) { return x.default; })
-      || liste[0];
+    var liste = voixDisponibles(code), uri = memoVoix(code);
+    return liste.find(function (v) { return uri && v.voiceURI === uri && Voix.permise(v, code); })
+      || liste.find(function (v) { return v.default && Voix.estLocale(v); })
+      || liste.find(Voix.estLocale) || null;
   }
 
   function previent() {

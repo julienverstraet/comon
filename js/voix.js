@@ -5,32 +5,9 @@
    l'appareil, donc on ne suppose jamais qu'une voix précise existe : on
    propose la liste réelle.
 
-   ---- Ce fichier a longtemps affirmé « rien ne part sur Internet ». ----
-
-   C'était une approximation, et elle était fausse. La plupart des voix
-   sont bien synthétisées sur l'appareil, mais Chrome en expose aussi qui
-   ne le sont pas — les « Google … » : le texte à prononcer part chez
-   Google, et l'audio revient. Avec une voix pareille, chaque message
-   composé ici sortirait de l'appareil.
-
-   On ne peut pas les écarter comme le fait Fun'On pour ses annonces de
-   station : là-bas la voix est un agrément, ici elle est la fonction même
-   de l'application. Sur un appareil qui n'aurait que des voix réseau, les
-   interdire reviendrait à rendre Com'On muet — ce qui est pire.
-
-   Trois mesures, donc, plutôt qu'une interdiction :
-
-   - les voix locales passent DEVANT dans la liste, à langue égale. Le
-     choix automatique tombe donc sur une voix locale dès qu'il en existe
-     une, et c'est ce que presque tout le monde gardera ;
-   - estLocale() permet de le DIRE dans l'interface, à côté de chaque voix
-     concernée. Qui choisit une voix réseau doit le savoir ;
-   - un choix déjà enregistré est respecté, réseau ou non : c'est celui de
-     la personne, pas le nôtre.
-
-   Le drapeau localService manque sur quelques moteurs. On ne peut alors
-   que constater qu'il ne dit pas le contraire : la voix est traitée comme
-   locale, et on ne prétend pas en savoir plus.
+   Une voix locale doit être attestée par le navigateur. Les autres
+   demandent un choix explicite pour la langue et la séance en cours.
+   Aucun texte n'est confié à la voix implicite du système.
 
    iPhone et iPad (tous les navigateurs y compris Brave, Chrome et Firefox
    reposent sur WebKit) ont trois pièges, qui ont tous été rencontrés :
@@ -71,8 +48,18 @@
     auditeurs.forEach(function (f) { f(voix, choisie); });
   }
 
-  /* Locale, sauf preuve du contraire. Voir l'en-tête du fichier. */
-  function estLocale(v) { return !v || v.localService !== false; }
+  var accords = Object.create(null);
+  function estLocale(v) { return !!v && v.localService === true; }
+  function signature(v) {
+    return JSON.stringify([v.voiceURI, v.name, v.lang, v.localService]);
+  }
+  function permise(v, usage) {
+    return estLocale(v) || !!(v && accords[usage] === signature(v));
+  }
+  function autoriser(v, usage) {
+    if (v && !estLocale(v)) accords[usage] = signature(v);
+    else delete accords[usage];
+  }
 
   /* Range les voix de la langue demandée en premier, puis les locales
      avant celles qui passent par Internet. Cet ordre n'est pas cosmétique :
@@ -95,14 +82,17 @@
     if (!dispo) return;
     var liste = [];
     try { liste = synth.getVoices() || []; } catch (e) { liste = []; }
-    if (!liste.length) return;               // pas encore prêtes
+    if (!liste.length && !voix.length) return;
     voix = trier(liste, 'fr');
 
     var memo = null;
     try { memo = localStorage.getItem('comon.voix'); } catch (e) {}
-    choisie = voix.find(function (v) { return v.voiceURI === memo; })
-           || voix.find(function (v) { return v.lang.slice(0, 2) === 'fr'; })
-           || voix[0] || null;
+    var avant = choisie;
+    choisie = voix.find(function (v) { return avant && signature(v) === signature(avant) && permise(v, 'principal'); })
+           || voix.find(function (v) { return estLocale(v) && v.voiceURI === memo; })
+           || voix.find(function (v) { return estLocale(v) && /^fr/i.test(v.lang); })
+           || null;
+    if (!choisie || estLocale(choisie)) delete accords.principal;
     previent();
   }
 
@@ -128,7 +118,7 @@
   }
 
   /* Envoi réel au moteur, en contournant les pièges WebKit. */
-  function parler(u, quandFini) {
+  function parler(u, quandFini, usage) {
     u.rate = vitesse;
     u.pitch = 1;
     u.onstart = function () { noter('parle'); };
@@ -139,7 +129,7 @@
       // ce n'est pas une panne, et ça ne doit pas inquiéter dans le diagnostic
       noter((motif === 'interrupted' || motif === 'canceled')
         ? 'coupé' : 'erreur : ' + motif);
-      if (quandFini) quandFini();
+      if (quandFini) quandFini(motif === 'interrupted' || motif === 'canceled');
     };
 
     // Safari laisse parfois la synthèse en pause après une interruption
@@ -151,8 +141,16 @@
     } catch (e) {}
 
     var envoyer = function () {
+      var active = voixValide(u.voice);
+      if (!active || signature(active) !== signature(u.voice) || !permise(active, usage)) {
+        noter('voix indisponible');
+        if (quandFini) quandFini(false);
+        recharger();
+        return;
+      }
+      u.voice = active;
       try { synth.speak(u); }
-      catch (err) { noter('speak refusé'); if (quandFini) quandFini(); }
+      catch (err) { noter('speak refusé'); if (quandFini) quandFini(false); }
     };
 
     // sur WebKit, reparler trop vite après un cancel() ne produit rien
@@ -161,33 +159,29 @@
   }
 
   function dire(texte, quandFini) {
-    if (!dispo || !texte) { if (quandFini) quandFini(); return; }
-    var u = new SpeechSynthesisUtterance(texte);
-    var v = voixValide(choisie);
-    if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'fr-FR'; }
-    parler(u, quandFini);
+    direAvec(texte, choisie, quandFini, 'principal');
   }
 
-  /* Dire avec une voix imposée — c'est ce qui sert à la deuxième langue :
-     le message traduit doit être prononcé par une voix de CETTE langue. */
-  function direAvec(texte, laVoix, quandFini) {
-    if (!dispo || !texte) { if (quandFini) quandFini(); return; }
-    var u = new SpeechSynthesisUtterance(texte);
+  function direAvec(texte, laVoix, quandFini, usage) {
     var v = voixValide(laVoix);
-    if (v) { u.voice = v; u.lang = v.lang; }
-    else if (laVoix) { u.lang = laVoix.lang; }
-    parler(u, quandFini);
+    if (!texte || !v || !permise(v, usage) || signature(v) !== signature(laVoix)) {
+      if (quandFini) quandFini(false);
+      if (laVoix && !v) recharger();
+      return;
+    }
+    var u = new SpeechSynthesisUtterance(texte);
+    u.voice = v;
+    u.lang = v.lang;
+    parler(u, quandFini, usage);
   }
 
-  /* À appeler DANS le gestionnaire de clic, avant toute attente réseau :
-     une fois la synthèse amorcée par un geste, iOS autorise la parole
-     qui viendra après. Silencieux et joué une seule fois. */
   function amorcer() {
-    if (!dispo || amorcee) return;
+    var v = voixValide(choisie);
+    if (!estLocale(v) || amorcee) return;
     amorcee = true;
     try {
       var u = new SpeechSynthesisUtterance('\u00A0');
-      u.volume = 0;
+      u.voice = v; u.lang = v.lang; u.volume = 0;
       synth.speak(u);
     } catch (e) {}
   }
@@ -223,11 +217,12 @@
     disponible: function () { return dispo; },
     liste: function () { return voix; },
     courante: function () { return choisie; },
-    estLocale: estLocale,
+    estLocale: estLocale, permise: permise, autoriser: autoriser,
     choisir: function (uri) {
       var v = voix.find(function (x) { return x.voiceURI === uri; });
-      if (v) {
+      if (v && permise(v, 'principal')) {
         choisie = v;
+        if (!estLocale(v)) return;
         try { localStorage.setItem('comon.voix', uri); } catch (e) {}
       }
     },

@@ -95,19 +95,10 @@ permet d'essayer avant de décider.
 
 ## Vie privée
 
-- **Aucun compte, aucun serveur, aucun cookie, aucune mesure d'audience.**
-- Les réglages (voix, vitesse) restent dans le navigateur de l'appareil.
-- La voix est celle de l'appareil, et **les voix locales sont proposées en
-  premier** : le choix automatique tombe sur l'une d'elles dès qu'il en existe
-  une, et rien de ce que vous composez ne quitte alors l'appareil.
-  **Mais certaines voix n'en sont pas.** Chrome en expose qui sont fabriquées
-  sur Internet — les « Google… » : avec celles-là, le texte à prononcer part
-  chez son fournisseur. Elles ne sont pas interdites, parce que sur un appareil
-  qui n'en aurait pas d'autres, les écarter rendrait l'application muette, ce
-  qui serait pire. Elles portent donc la mention **« passe par Internet »**
-  dans la liste des voix, et un message le rappelle si vous en choisissez une.
-- Les images viennent d'ARASAAC. L'appareil les télécharge directement : ces demandes ne
-  contiennent **que des mots de vocabulaire**, jamais qui vous êtes ni ce que vous dites.
+- Aucun compte ni mesure d’audience. Les photos et le vocabulaire personnel sont enregistrés dans le navigateur. En cas d’échec, « Cette séance seulement » signale les ajouts à enregistrer de nouveau avant de fermer la page.
+- Com’On sélectionne automatiquement les voix que le navigateur déclare locales. En l’absence de voix française locale, **Montrer** affiche le message en grand.
+- Une voix distante ou de provenance inconnue peut transmettre le texte à son fournisseur. L’application demande un accord avant son utilisation. L’accord vaut pour la voix et l’usage choisis et expire au rechargement de la page. Éviter les informations personnelles.
+- Le navigateur contacte ARASAAC pour chercher des pictogrammes et charger les images. Les recherches transmettent les mots saisis. Éviter d’y saisir des noms ou des informations personnelles.
 
 ## Essayer
 
