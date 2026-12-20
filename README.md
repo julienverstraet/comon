@@ -14,18 +14,26 @@ Les phrases complètes restent possibles, mais c'est l'idée qui compte.
 
 ## Comment ça marche
 
-Appuyer sur une image fait deux choses à la fois :
+Appuie sur un mot pour l'ajouter au message. La voix peut le lire à chaque
+appui. Le coin replié signale qu'une autre planche s'ouvre. Certaines cases,
+comme **les mots de base** et **mes images**, ouvrent simplement une planche.
 
-1. le mot est **dit** et s'ajoute au message, en haut ;
-2. si l'image a un **coin corné**, elle **ouvre la suite des idées** qui en découlent.
+Par exemple, touche **je veux**, **manger**, puis **frites**.
 
-Par exemple : `je veux` → `manger` → `frites`. On avance d'idée en idée.
+- **Dire** lit la phrase si une voix est disponible et autorisée.
+- **Montrer** affiche la phrase en grand sans la prononcer. Fermer ramène
+  à la même planche et garde la phrase. Pour composer en silence aussi,
+  décoche « Dire chaque mot quand on appuie » dans **Voix et lecture**.
+- **Retirer** enlève le dernier mot. La croix sur un mot permet de le retirer
+  au milieu du message. Appuyer sur le mot lui-même le redit.
+- **Tout effacer** vide immédiatement le message.
 
-En bas de l'écran, une barre qui ne change jamais : **Retour, oui, non, encore, fini, aide-moi**.
-Ce sont les mots dont on a besoin tout le temps, toujours au même endroit, sous le pouce.
+La **maison** ramène à l'accueil sans effacer le message. Plus loin dans les
+planches, la **flèche** remonte d'un niveau, tout comme la touche Échap.
+Le nom à côté indique où tu es.
 
-Chaque mot du message porte une **croix** : on peut en enlever un au milieu, pas
-seulement le dernier. Appuyer sur le mot lui-même le redit.
+En bas de l'écran, les six mots restent à la même place et dans le même ordre
+sur toutes les planches, **oui, non, encore, attends, fini, aide-moi**.
 
 **Taper vite ne fait plus zoomer l'écran.** Sur un iPhone, deux tapes
 rapprochées grossissent la page autour du point touché — et taper vite,
@@ -36,8 +44,27 @@ maintenant sur toute la page. **Le zoom à deux doigts reste disponible** :
 c'est lui qui sert à grossir les images, et seul le double-tape est retiré.
 La même règle est dans les cinq applications.
 
-La **loupe** en haut cherche une image parmi les 13 000 d'ARASAAC et l'ajoute au
-tableau **mes images**, où tu peux aussi mettre tes propres photos.
+## Réglages
+
+La roue dentée ouvre trois rubriques repliables, comme dans Time'On.
+
+- **Voix et lecture** regroupe le choix de la voix, sa vitesse, la lecture au
+  toucher, le test et les conseils si tu n'entends rien.
+- **Affichage et confort** permet de choisir la planche de départ, la taille
+  des images et le confort visuel.
+- **Vie privée** explique ce qui reste dans le navigateur et les cas où un
+  service externe intervient.
+
+Par défaut, Com'On ouvre **Accueil**. Choisis **Les mots de base** pour voir
+directement les 36 mots à la prochaine ouverture. Tu peux toujours utiliser la
+maison pour retrouver les autres planches. La taille des images s'applique
+aux planches ordinaires. Les 36 mots et les six mots permanents gardent leur
+disposition compacte.
+
+Le **confort visuel** est activé par défaut. Les boutons ne rétrécissent
+plus sous le doigt et le dernier mot apparaît sans défilement animé.
+Com'On respecte aussi la réduction des animations demandée par l'appareil.
+Les préférences sont mémorisées dans ce navigateur quand le stockage est disponible.
 
 ## Clair ou sombre
 
@@ -51,30 +78,34 @@ sur les tableaux papier, dans les deux thèmes.
 
 ## Parler dans une autre langue
 
-Dans les réglages, choisis une **deuxième langue**. Un bouton apparaît alors à côté
-de « Dire » : il affiche le message en grand dans cette langue et le prononce, pour
-que tu puisses tourner l'écran vers la personne en face.
+Appuie sur le **globe** pour choisir une **deuxième langue**. Son code apparaît
+dans la barre de communication. Appuie dessus pour afficher la traduction en
+grand et la faire lire si une voix est disponible. La traduction disparaît
+quand tu modifies la phrase.
 
 Tu peux aussi faire écrire le mot étranger **sous** le mot français sur chaque picto.
 Les deux restent affichés : tu lis ta langue, l'adulte qui t'accompagne lit le français.
 
 Il n'y a **aucun traducteur en ligne** là-dedans. ARASAAC nomme déjà chaque dessin dans
-chaque langue : on demande simplement le nom du même dessin. Rien de ce que tu dis ne
-sort de l'appareil. Les mots sont parfois approximatifs — vérifie avant un échange important.
+chaque langue. Com'On demande le nom du même dessin, sans transmettre la
+phrase à un traducteur. Les mots sont parfois approximatifs. Vérifie-les avant
+un échange important. Pour la lecture vocale, consulte la rubrique **Vie privée**.
 
 Si l'appareil n'a pas de voix pour cette langue, le message s'affiche quand même en grand.
 
 ## Ajouter ses propres mots et ses photos
 
-Le tableau **« mes images »**, sur l'accueil, contient ce que tu ajoutes toi-même :
+Appuie sur la **loupe** ou sur **Ajouter** dans **mes images**.
 
-- **un pictogramme ARASAAC** : tu cherches un mot, tu appuies sur le dessin ;
-- **une photo** : ta maison, ton éducateur, un objet précis de l'atelier.
+- **Pictogramme** — cherche un mot puis touche le dessin. Une coche repère
+  les images déjà ajoutées. Retirer un dessin permet de le sélectionner à nouveau.
+- **Photo** — écris le mot à dire avant de choisir la photo. Un message
+  confirme l'ajout ou signale si la photo reste disponible pour la séance seulement.
 
 La photo est réduite puis rangée dans la mémoire du navigateur. **Elle ne part nulle part.**
 Pense à demander l'accord de la personne photographiée.
 
-Pour retirer un ajout, rouvre « Ajouter » : la liste « Déjà ajoutés » est en bas.
+Pour retirer un ajout, rouvre « Mes images » avec la loupe : la liste « Déjà ajoutés » est en bas.
 
 ## Corriger une traduction
 
@@ -110,10 +141,9 @@ powershell -ExecutionPolicy Bypass -File tools\serve.ps1
 
 puis ouvrir http://localhost:8100/
 
-Ouvrir `index.html` par double-clic marche aussi, à une réserve près : les
-navigateurs refusent le stockage des photos sur une page ouverte depuis un
-fichier (`file://`). L'ajout de photos est alors désactivé, et l'application
-le dit clairement. Tout le reste — pictogrammes, voix, traduction — fonctionne.
+Tu peux aussi ouvrir `index.html` par double-clic. Certains navigateurs
+limitent le stockage depuis un fichier local. Pour tester la conservation
+des photos, utilise le serveur local ci-dessus et garde la même adresse.
 
 ## Changer le vocabulaire
 
@@ -161,13 +191,14 @@ Com'On n'utilise aucun symbole propriétaire (ni PCS/Boardmaker, ni SymbolStix).
 
 ## Crédits
 
-Le pied de l'interface porte, à l'écran uniquement :
+En bas de chaque planche, **À propos de Com'On** se déplie avec la flèche.
+Le volet réunit la présentation, la mention ARASAAC et les crédits.
 
 > **Com'On** — application libre d'accès, pour les professionnels comme pour
 > les familles, pour se faire comprendre au quotidien.
 >
 > Conçu par Julien, éducateur spécialisé — développé avec l'assistance de
-> Claude (Anthropic).
+> Claude (Anthropic) et de ChatGPT (OpenAI).
 
 Même convention que Pictool, et volontairement : un prénom et une fonction,
 sans adresse de contact et sans mention d'établissement. En ligne, l'outil

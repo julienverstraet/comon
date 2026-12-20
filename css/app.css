@@ -80,7 +80,7 @@
     --plateau:             #FFFFFF;
     --ui-texte:            #16202B;
     --ui-texte-doux:       #51637A;
-    --ui-texte-faible:     #64788E;
+    --ui-texte-faible:     #51637A;
     --ui-texte-fort:       #22303F;
     --ui-bord:             #C8D4E0;
     --ui-bouton:           #DCE5EE;
@@ -106,7 +106,7 @@
   --plateau:             #FFFFFF;
   --ui-texte:            #16202B;
   --ui-texte-doux:       #51637A;
-  --ui-texte-faible:     #64788E;
+  --ui-texte-faible:     #51637A;
   --ui-texte-fort:       #22303F;
   --ui-bord:             #C8D4E0;
   --ui-bouton:           #DCE5EE;
@@ -140,7 +140,7 @@ html, body {
 body {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  height: 100dvh;
   background: var(--fond);
   color: var(--ui-texte);
   font-family: "Luciole", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -192,6 +192,7 @@ button, a, label {
   display: flex;
   align-items: stretch;
   gap: var(--gap);
+  flex: none;
   min-height: var(--h-phrase);
   padding: 8px calc(8px + var(--safe-droite)) 8px calc(8px + var(--safe-gauche));
   background: var(--fond);
@@ -258,7 +259,15 @@ button, a, label {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: var(--gap);
+  padding-block: var(--gap);
+  background: var(--fond);
+}
+
+/* La maison reste à portée quand on fait défiler une longue planche.
+   Sur les écrans très bas, laisser toute la hauteur aux pictogrammes. */
+@media (min-height: 461px) {
+  .barre-fil { position: sticky; top: 0; z-index: 3; }
+  .plateau { scroll-padding-top: calc(44px + 2 * var(--gap)); }
 }
 
 .btn-fil {
@@ -281,10 +290,11 @@ button, a, label {
 
 .plateau {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: var(--gap) calc(var(--gap) + var(--safe-droite))
-           calc(var(--h-noyau) + 44px + var(--safe-bas))
+  padding: 0 calc(var(--gap) + var(--safe-droite))
+           var(--gap)
            calc(var(--gap) + var(--safe-gauche));
 }
 
@@ -301,8 +311,12 @@ button, a, label {
   font-weight: 700;
 }
 
-.fil .ici { color: var(--ui-texte); }
-.fil .sep { opacity: .5; }
+.fil .ici {
+  color: var(--ui-texte);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.15;
+}
 
 .grille {
   display: grid;
@@ -344,7 +358,7 @@ button, a, label {
 .case .mot {
   width: 100%;
   margin-top: 2px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   text-align: center;
   line-height: 1.15;
@@ -352,8 +366,8 @@ button, a, label {
   pointer-events: none;
 }
 
-html[data-taille="petit"] .case .mot { font-size: 13px; }
-html[data-taille="grand"] .case .mot { font-size: 18px; }
+html[data-taille="petit"] .grille:not([data-dense]) .case .mot { font-size: 13px; }
+html[data-taille="grand"] .grille:not([data-dense]) .case .mot { font-size: 18px; }
 
 /* couleurs par nature de mot */
 .case[data-type="personne"]   { background: var(--personne); }
@@ -391,12 +405,9 @@ html[data-taille="grand"] .case .mot { font-size: 18px; }
 
 /* ---------- Noyau (barre du bas) ---------- */
 
+/* Seul le plateau défile. Le noyau réserve sa propre hauteur, même après rotation. */
 .noyau {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
+  flex: none;
   display: flex;
   gap: 4px;
   height: calc(var(--h-noyau) + var(--safe-bas));
@@ -422,14 +433,22 @@ html[data-taille="grand"] .case .mot { font-size: 18px; }
 
 /* ---------- Crédit ---------- */
 
-.credit {
-  margin: 20px 4px 0;
-  color: var(--ui-texte-faible);
-  font-size: 12px;
+.infos {
+  max-width: 640px;
+  margin: 30px auto 0;
   text-align: center;
+  font-size: 14px;
+  color: var(--ui-texte-doux);
 }
-
-.credit a { color: var(--ui-texte-faible); }
+.infos > summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+  font-weight: 650;
+  touch-action: manipulation;
+}
+.infos .appfoot { margin-top: 0; }
+.appfoot a { color: inherit; }
 
 /* ---------- Réglages ---------- */
 
@@ -447,7 +466,7 @@ html[data-taille="grand"] .case .mot { font-size: 18px; }
 .panneau p { font-size: 15px; line-height: 1.45; }
 
 .champ { display: block; margin-bottom: 18px; font-weight: 700; }
-.champ > span { display: block; margin-bottom: 6px; }
+.champ > span, .champ > label { display: block; margin-bottom: 6px; }
 
 .champ select,
 .champ input[type="range"] {
@@ -485,7 +504,8 @@ html[data-taille="grand"] .case .mot { font-size: 18px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
-  .case:active, .btn:active { transform: none; }
+  button:active, .lien-compass:active { transform: none !important; }
+  .vider-cherche:active { transform: translateY(-50%) !important; }
 }
 
 @media (prefers-contrast: more) {
@@ -537,6 +557,9 @@ html[data-taille="grand"] .case .mot { font-size: 18px; }
    côté du bouton de thème : à gauche, il concurrencerait la marque de Com'On.
    Sur téléphone, il ne reste que le logo, pour laisser la barre respirer. */
 .lien-compass {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
   margin-left: auto;
   flex: 0 0 auto;
   display: inline-flex;
@@ -570,7 +593,7 @@ html[data-taille="grand"] .case .mot { font-size: 18px; }
 .appfoot {
   margin: 14px 4px 0;
   color: var(--ui-texte-faible);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
   text-align: center;
 }
@@ -636,8 +659,8 @@ html[data-taille="grand"] .case .mot { font-size: 18px; }
   pointer-events: none;
 }
 
-html[data-taille="petit"] .mot-trad { font-size: 11px; }
-html[data-taille="grand"] .mot-trad { font-size: 15px; }
+html[data-taille="petit"] .grille:not([data-dense]) .mot-trad { font-size: 11px; }
+html[data-taille="grand"] .grille:not([data-dense]) .mot-trad { font-size: 15px; }
 .noyau .mot-trad { font-size: 10px; }
 
 /* ---------- Case « Ajouter » ---------- */
@@ -760,8 +783,8 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
 }
 
 .ajout img {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
   object-fit: contain;
   background: #fff;
@@ -823,8 +846,8 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 2px solid var(--ui-bouton-bord);
   border-radius: 12px;
   background: var(--ui-bouton);
@@ -938,16 +961,16 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
 /* ---------- Croix du champ de recherche ---------- */
 
 .champ-cherche { position: relative; flex: 1; min-width: 0; display: block; }
-.champ-cherche input { width: 100%; padding-right: 46px; }
+.champ-cherche input[type="search"] { width: 100%; padding-right: 46px; }
 .champ-cherche input::-webkit-search-cancel-button { display: none; }
 
 .vider-cherche {
   position: absolute;
   top: 50%;
-  right: 6px;
+  right: 2px;
   transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border: none;
   border-radius: 50%;
   background: var(--ui-bouton);
@@ -1034,16 +1057,6 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
   font: inherit;
 }
 
-/* Sept cases dans le noyau au lieu de six : on resserre un peu pour que
-   « aide-moi » tienne encore, sans descendre sous une cible visable. */
-.noyau .case img { height: 26px; }
-.noyau .case .mot { font-size: 10.5px; line-height: 1.05; }
-
-@media (min-width: 560px) {
-  .noyau .case img { height: 30px; }
-  .noyau .case .mot { font-size: 12px; }
-}
-
 /* ---------- Le fil d'Ariane sert de retour ---------- */
 
 .fil-etape {
@@ -1052,34 +1065,34 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
   align-items: center;
   /* même hauteur que la maison à côté : c'est un bouton, il doit
      se viser au doigt comme les autres */
-  min-height: 38px;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 48%;
+  gap: 4px;
   padding: 4px 6px;
   border: none;
-  background: none;
-  color: var(--ui-texte-doux);
   font: inherit;
   font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  border-radius: 12px;
+  background: var(--ui-bouton);
+  color: var(--ui-texte);
   cursor: pointer;
   white-space: nowrap;
 }
 
+.fil-etape span:first-child { font-size: 24px; }
+.fil-etape span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .fil-etape:active { opacity: .6; }
+@media (max-width: 480px) {
+  .fil-etape { justify-content: center; max-width: none; }
+  .fil-etape span:last-child { display: none; }
+}
 
-/* Six cases dans le noyau au lieu de sept : elles respirent de nouveau. */
-.noyau .case img { height: 30px; }
-.noyau .case .mot { font-size: 11.5px; line-height: 1.1; }
+/* La taille des autres planches ne doit jamais couper les six mots. */
+.noyau .case .mot { font-size: clamp(11px, 3.1vw, 14px); }
+.noyau .case img { flex: 1; min-height: 16px; max-height: 38px; }
 
-/* ---------- Téléphone : la phrase prend toute la largeur ----------
-   Avec les quatre boutons sur la même ligne, il ne restait qu'un tiers
-   de l'écran pour le message : on ne voyait que deux ou trois mots sans
-   faire défiler. En descendant les boutons d'une ligne, la phrase passe
-   de ~170 px à toute la largeur, et les boutons gagnent en taille.
-   Au-delà de 600 px (tablette, téléphone à l'horizontale), la mise en
-   ligne d'origine tient largement : on la garde, elle économise de la
-   hauteur. */
-
+/* Le message garde toute la largeur sur un téléphone en portrait. */
 @media (max-width: 600px) {
   .barre-phrase {
     flex-direction: column;
@@ -1094,22 +1107,17 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
 
   .phrase-vide { font-size: 16px; }
 
-  .actions-phrase { width: 100%; }
+  .actions-phrase { width: 100%; gap: 4px; }
 
-  /* les quatre boutons se partagent la largeur, à parts égales */
+  /* Trois à cinq boutons selon les voix et la deuxième langue. */
   .actions-phrase .btn {
     flex: 1 1 0;
     min-width: 0;
     min-height: 54px;
-    padding: 6px 4px;
+    padding: 4px 2px;
   }
 
-  .actions-phrase .btn .ic { font-size: 20px; }
   .actions-phrase .btn .lbl { font-size: 12px; }
-
-  /* quand aucune deuxième langue n'est choisie, les trois restants
-     occupent quand même toute la ligne */
-  .btn-trad[hidden] { display: none !important; }
 }
 
 /* ---------- Planche dense : « les mots de base » ----------
@@ -1129,7 +1137,7 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
   padding: 4px 2px 3px;
 }
 
-.grille[data-dense] .case .mot { font-size: 11.5px; line-height: 1.1; }
+.grille[data-dense] .case .mot { font-size: 12px; line-height: 1.1; }
 .grille[data-dense] .mot-trad { font-size: 10px; }
 
 /* le repère « cette case ouvre une suite » n'a pas lieu d'être ici :
@@ -1175,7 +1183,76 @@ html[data-taille="grand"] .mot-trad { font-size: 15px; }
 }
 
 
-.btn-fil { min-width:44px; min-height:44px; flex-shrink:0; }
+/* Commandes communes, thème clair ou sombre. */
+.btn-fil, .bandeau-corriger { min-width: 44px; min-height: 44px; flex-shrink: 0; }
+.btn-dire { background-color: #12743b; }
+.btn-dire.parle { background-color: #0c592c; }
+.btn-trad, .btn-langue.actif { background-color: #24698b; color: white; }
+#btn-montrer:not(.btn-dire) { background: var(--trad-fond); border: 2px solid var(--trad-bouton-bord); }
+#btn-vider { color: var(--retirer-texte); background: var(--retirer-fond); }
+.actions-phrase .btn { line-height: 1.1; }
+.actions-phrase .lbl { overflow-wrap: anywhere; }
+:is(button, summary, select, input):focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 1px;
+}
+#montrer { width: min(94vw, 880px); text-align: center; }
+#montrer form { display: flex; justify-content: center; }
+#message-grand { margin: 0 0 20px; }
+
+.section { border-top: 1px solid var(--ui-bord); padding: 3px 4px; }
+.section[open] { padding-bottom: 12px; }
+.section > summary {
+  padding: 13px 0;
+  min-height: 48px;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.section > summary .ico { display: inline-block; vertical-align: middle; margin: 0 9px 2px 3px; }
+.section[open] > summary { margin-bottom: 8px; }
+.section p, .ajout span, .resultat { overflow-wrap: anywhere; }
+.panneau .note:empty { display: none; }
+.onglet { padding: 8px 4px; min-width: 0; font-size: 15px; }
+.resultat:disabled { border-color: var(--oui); background: var(--rgpd-fond); color: var(--rgpd-texte); cursor: default; }
+#ajouter .actions-reglages, #reglages .actions-reglages {
+  position: sticky;
+  bottom: -24px;
+  background: var(--plateau);
+  padding: 8px 0;
+  margin-bottom: -12px;
+}
+.panneau { max-height: 90dvh; scroll-padding-bottom: 80px; }
+.panneau .actions-reglages .btn, #montrer .btn {
+  flex-direction: row;
+  gap: 6px;
+  min-height: 46px;
+  padding-inline: 14px;
+}
+.doux .phrase { scroll-behavior: auto; }
+.doux button:active:not(.vider-cherche), .doux .lien-compass:active { transform: none; }
+.bandeau-trad { max-height: 23vh; overflow-y: auto; align-items: flex-start; }
+@media (max-width: 360px) {
+  .panneau { padding-inline: 12px; }
+  .onglet { flex-direction: column; font-size: 14px; gap: 3px; }
+  .actions-phrase .btn .lbl { font-size: 11px; }
+  .noyau .case .mot { font-size: 10.5px; }
+  .fil { gap: 3px; }
+  .barre-fil { gap: 3px; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  :root { --h-phrase: 80px; --h-noyau: 70px; --gap: 6px; }
+  .barre-phrase { flex-direction: row; padding-block: calc(4px + var(--safe-haut)) 4px; min-height: var(--h-phrase); }
+  .phrase { width: auto; min-height: 0; }
+  .mot-phrase-dire img { height: 32px; }
+  .actions-phrase { width: auto; gap: 4px; }
+  .actions-phrase .btn { min-width: 56px; padding: 4px; }
+  .actions-phrase .btn .lbl { font-size: 12px; }
+  .bandeau-trad { padding-block: 4px; max-height: 18vh; }
+  .noyau .case img { max-height: 30px; }
+  .noyau .case .mot { font-size: 12px; }
+}
+
 #etat-voix { text-align:center; font-size:.875rem; padding:.3rem .6rem; }
 #message-grand { font-size:clamp(2rem,7vw,5rem); line-height:1.2; font-weight:700; overflow-wrap:anywhere; }
 #erreur-ajout:not(:empty) { border-inline-start:4px solid currentColor; padding:.6rem; }

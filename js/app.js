@@ -75,7 +75,7 @@
         + '</svg>';
       var txt = document.createElement('span');
       txt.className = 'mot';
-      txt.textContent = 'Chercher une image';
+      txt.textContent = 'Ajouter';
       b.appendChild(txt);
       b.addEventListener('click', function () { ouvrirAjouter('picto'); });
       return b;
@@ -234,10 +234,20 @@
 
     var vide = phrase.length === 0;
     $('btn-dire').disabled = vide;
+    $('btn-montrer').disabled = vide;
     $('btn-retirer').disabled = vide;
     $('btn-vider').disabled = vide;
     majBoutonTraduire();
-    if (vide) cacherBandeau();
+    cacherBandeau();   // la traduction précédente ne correspond plus à la phrase
+  }
+
+  // Montrer est toujours disponible, même sans moteur de synthèse.
+  function montrerMessage() {
+    if (!phrase.length || $('montrer').open) return;
+    Voix.taire();
+    $('message-grand').textContent = texteDuMessage();
+    $('montrer').showModal();
+    $('montrer').scrollTop = 0;
   }
 
   function texteDuMessage() {
@@ -266,7 +276,7 @@
     var inf = Traduction.infos();
     $('code-langue').textContent = code ? code.toUpperCase() : '';
     $('code-langue').hidden = !code;
-    $('icone-globe').hidden = !!code;
+    $('icone-globe').toggleAttribute('hidden', !!code);
     b.classList.toggle('actif', !!code);
     b.setAttribute('aria-label', code
       ? 'Deuxième langue : ' + (inf ? inf.fr : code)
@@ -290,8 +300,16 @@
     var b = $('btn-traduire');
     b.disabled = true;
 
-    var ids = phrase.map(function (m) { return m.picto; }).filter(Boolean);
+    var message = phrase.slice();
+    var ids = message.map(function (m) { return m.picto; }).filter(Boolean);
     try { await Traduction.charger(ids); } catch (e) {}
+
+    // La personne a pu continuer sa phrase pendant le chargement.
+    if (code !== Traduction.courante() || message.length !== phrase.length ||
+        message.some(function (m, i) { return m !== phrase[i]; })) {
+      majBoutonTraduire();
+      return;
+    }
 
     // un mot sans traduction reste en français plutôt que de disparaître
     var mots = phrase.map(function (m) {
@@ -304,6 +322,7 @@
     t.textContent = texte;
     t.dir = (inf && inf.rtl) ? 'rtl' : 'ltr';
     $('bandeau-trad').hidden = false;
+    $('bandeau-trad').scrollTop = 0;
 
     var voix = Traduction.voixPour(code);
     if (voix) {
@@ -375,7 +394,7 @@
   }
 
   function rentrer() {
-    pile = [{ titre: Tableaux.accueil.titre, cases: Tableaux.accueil.cases }];
+    pile = [Tableaux.accueil];
     afficher();
   }
 
@@ -405,59 +424,37 @@
     elGrille.replaceChildren();
     tab.cases.forEach(function (d) { elGrille.appendChild(faireCase(d)); });
 
-    /* Le fil déborde vite sur un téléphone, et c'est la fin — l'endroit où
-       on se trouve — qui serait coupée. On ne montre donc que les deux
-       dernières étapes, précédées de « … » s'il y en avait d'autres. */
+    // La maison ramène toujours à l'accueil. On garde le niveau précédent
+    // et on réserve la largeur restante au nom de la planche en cours.
     elFil.replaceChildren();
-    var visibles = pile.slice(-2);
-    if (pile.length > visibles.length) {
-      var pt = document.createElement('button');
-      pt.type = 'button';
-      pt.className = 'fil-etape';
-      pt.textContent = '…';
-      pt.setAttribute('aria-label', "Revenir à l'accueil");
-      pt.addEventListener('click', function () { Voix.debloquer(); rentrer(); });
-      elFil.appendChild(pt);
+    if (pile.length > 2) {
+      var parent = pile[pile.length - 2];
+      var retour = document.createElement('button');
+      retour.type = 'button';
+      retour.className = 'fil-etape';
+      retour.setAttribute('aria-label', 'Revenir à ' + parent.titre);
+      retour.innerHTML = '<span aria-hidden="true">‹</span> <span></span>';
+      retour.lastChild.textContent = parent.titre;
+      retour.addEventListener('click', function () { Voix.debloquer(); remonter(); });
+      elFil.appendChild(retour);
     }
-    /* Chaque étape du fil ramène à son niveau. C'est ce qui remplace le
-       bouton Retour : on voit où on est, et on y retourne en appuyant. */
-    var base = pile.length - visibles.length;
-    visibles.forEach(function (etape, i) {
-      if (i > 0 || pile.length > visibles.length) {
-        var sep = document.createElement('span');
-        sep.className = 'sep';
-        sep.textContent = '›';
-        elFil.appendChild(sep);
-      }
-      if (i === visibles.length - 1) {
-        var ici = document.createElement('span');
-        ici.className = 'ici';
-        ici.textContent = etape.titre;
-        elFil.appendChild(ici);
-        return;
-      }
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'fil-etape';
-      b.textContent = etape.titre;
-      b.setAttribute('aria-label', 'Revenir à ' + etape.titre);
-      b.addEventListener('click', function () {
-        Voix.debloquer();
-        pile = pile.slice(0, base + i + 1);
-        afficher();
-      });
-      elFil.appendChild(b);
-    });
-
-    var retour = elNoyau.querySelector('[data-nav="retour"]');
-    if (retour) retour.disabled = pile.length <= 1;   // le noyau n'en a plus
+    var ici = document.createElement('span');
+    ici.className = 'ici';
+    ici.setAttribute('aria-current', 'page');
+    ici.textContent = tab.titre;
+    elFil.appendChild(ici);
+    elGrille.setAttribute('aria-label', tab.titre);
     document.querySelector('.plateau').scrollTop = 0;
     chargerEtiquettesVisibles();
   }
 
   /* ============ Ajouter un mot à soi ============ */
 
+  var recherche = 0;
+
   function ouvrirAjouter(vue) {
+    recherche++;
+    $('erreur-ajout').textContent = '';
     Voix.debloquer();
     changerVue(vue || 'picto');
 
@@ -469,20 +466,19 @@
     $('note-cherche').textContent = '';
     $('mot-photo').value = '';
     $('note-photo').textContent = '';
+    $('mot-photo').disabled = !Perso.photosPossibles();
 
     majListeAjouts();
     if (!Perso.photosPossibles()) {
       /* Ouvert par double-clic (file://), le navigateur refuse le stockage
          des photos. Autant le dire franchement, et dire quoi faire. */
-      $('note-photo').textContent = (location.protocol === 'file:')
-        ? 'Les photos ne peuvent pas être enregistrées quand la page est ouverte '
-          + 'directement depuis un fichier. Ouvre Com2019On par le petit serveur '
-          + '(tools/serve.ps1, puis http://localhost:8100/) ou par la version en ligne. '
-          + 'Le reste de l2019application fonctionne normalement.'
+      $('note-photo').textContent = location.protocol === 'file:'
+        ? 'Pour ajouter une photo, ouvre Com’On en ligne ou via le serveur local.'
         : 'Ce navigateur ne peut pas enregistrer de photo (navigation privée ?).';
       $('btn-choisir-photo').disabled = true;
     }
     $('ajouter').showModal();
+    $('ajouter').scrollTop = 0;
   }
 
   function changerVue(vue) {
@@ -491,7 +487,7 @@
     [['onglet-picto', 'picto'], ['onglet-photo', 'photo']].forEach(function (p) {
       var el = $(p[0]);
       el.classList.toggle('actif', p[1] === vue);
-      el.setAttribute('aria-selected', p[1] === vue ? 'true' : 'false');
+      el.setAttribute('aria-pressed', p[1] === vue ? 'true' : 'false');
     });
   }
 
@@ -499,6 +495,7 @@
     e.preventDefault();
     var mot = $('mot-cherche').value.trim();
     if (!mot) return;
+    var numero = ++recherche;
     var zone = $('resultats');
     var note = $('note-cherche');
     zone.replaceChildren();
@@ -508,9 +505,11 @@
     try {
       res = await Arasaac.chercher(mot, 'fr');
     } catch (err) {
+      if (numero !== recherche) return;
       note.textContent = 'ARASAAC est injoignable. Vérifie la connexion Internet.';
       return;
     }
+    if (numero !== recherche) return;
     if (!res.length) {
       note.textContent = 'Aucun pictogramme pour « ' + mot +' ». Essaie un autre mot.';
       return;
@@ -521,6 +520,8 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'resultat';
+      b.dataset.picto = r.id;
+      b.dataset.mot = r.mot;
       b.setAttribute('aria-label', 'Ajouter ' + r.mot);
       var img = document.createElement('img');
       img.src = Arasaac.imageUrl(r.id);
@@ -536,6 +537,18 @@
       });
       zone.appendChild(b);
     });
+    marquerResultats(Perso.liste());
+  }
+
+  // La coche reste sur le dessin choisi, même si la consigne est hors écran.
+  function marquerResultats(items) {
+    $('resultats').querySelectorAll('.resultat').forEach(function (b) {
+      var ajout = items.find(function (it) { return String(it.picto) === b.dataset.picto; });
+      b.disabled = !!ajout;
+      var etat = ajout ? (ajout.temporaire ? 'Cette séance' : 'Ajouté') : '';
+      b.querySelector('span').textContent = (ajout ? '✓ ' : '') + b.dataset.mot;
+      b.setAttribute('aria-label', ajout ? b.dataset.mot + ', ' + etat : 'Ajouter ' + b.dataset.mot);
+    });
   }
 
   async function prendrePhoto(e) {
@@ -547,6 +560,7 @@
       $('note-photo').textContent = 'Écris d\u2019abord le mot à dire.';
       return;
     }
+    $('btn-choisir-photo').disabled = true;
     $('note-photo').textContent = 'Enregistrement…';
     try {
       var ok = await Perso.ajouterPhoto(fichier, mot);
@@ -556,11 +570,14 @@
     } catch (err) {
       majListeAjouts();
       $('note-photo').textContent = 'Photo non enregistrée : ' + err.message;
+    } finally {
+      $('btn-choisir-photo').disabled = false;
     }
   }
 
   function majListeAjouts() {
     var items = Perso.liste();
+    marquerResultats(items);
     $('mes-ajouts').hidden = items.length === 0;
     var zone = $('liste-ajouts');
     zone.replaceChildren();
@@ -630,13 +647,13 @@
   }
 
   function etatVoix() {
-    var v = Voix.courante(), b = $('btn-dire');
-    b.querySelector('.lbl').textContent = v ? 'Dire' : 'Montrer';
-    b.setAttribute('aria-label', v ? 'Dire le message à voix haute' : 'Montrer le message en grand');
+    var v = Voix.courante();
+    $('btn-dire').hidden = !v;
+    $('btn-montrer').classList.toggle('btn-dire', !v);
     var note = $('etat-voix');
     var autre = Traduction.courante() && Traduction.voixPour(Traduction.courante());
     var externe = (v && !Voix.estLocale(v)) || (autre && !Voix.estLocale(autre));
-    note.textContent = (!v ? 'Message à montrer · Voix dans Réglages. ' : '') +
+    note.textContent = (!v ? 'Sans voix · Voir les réglages. ' : '') +
       (externe ? 'Voix externe possible · Évite les informations personnelles.' : '');
     note.hidden = !note.textContent;
   }
@@ -715,8 +732,8 @@
   function majBoutonTheme() {
     var clair = themeActuel() === 'clair';
     // on montre l'icône du thème vers lequel on irait
-    $('icone-soleil').hidden = clair;
-    $('icone-lune').hidden = !clair;
+    $('icone-soleil').toggleAttribute('hidden', clair);
+    $('icone-lune').toggleAttribute('hidden', !clair);
     $('btn-theme').setAttribute('aria-label',
       clair ? 'Passer en thème sombre' : 'Passer en thème clair');
     var meta = document.querySelector('meta[name="theme-color"]');
@@ -823,6 +840,10 @@
     if (theme === 'clair' || theme === 'sombre') document.documentElement.dataset.theme = theme;
     majBoutonTheme();
 
+    $('confort').checked = lire('confort', '1') === '1';
+    document.documentElement.classList.toggle('doux', $('confort').checked);
+    $('depart').value = lire('depart', 'accueil') === 'base' ? 'base' : 'accueil';
+
     var t = lire('taille', 'moyen');
     $('taille').value = t;
     appliquerTaille(t);
@@ -838,21 +859,25 @@
     $('trad-etiquettes').checked = Traduction.traduireEtiquettes();
     majBoutonLangue();
 
-    rentrer();
+    // La planche de départ ne change ni la maison ni les mots du message.
+    pile = [Tableaux.accueil];
+    var base = Tableaux.accueil.cases.find(function (c) { return c.dense; });
+    if ($('depart').value === 'base' && base) appuyer(base);
+    else afficher();
     dessinerPhrase();
 
     // ---- phrase ----
+    $('btn-montrer').addEventListener('click', montrerMessage);
+    $('montrer').addEventListener('close', function () { $('message-grand').textContent = ''; });
     $('btn-dire').addEventListener('click', function () {
       Voix.debloquer();
       if (!phrase.length) return;
       var b = $('btn-dire');
+      var texte = texteDuMessage();
       b.classList.add('parle');
-      Voix.dire(texteDuMessage(), function (ok) {
+      Voix.dire(texte, function (ok) {
         b.classList.remove('parle');
-        if (ok === false && phrase.length && !$('montrer').open) {
-          $('message-grand').textContent = texteDuMessage();
-          $('montrer').showModal();
-        }
+        if (ok === false && texte === texteDuMessage() && !document.querySelector('dialog[open]')) montrerMessage();
       });
     });
 
@@ -874,6 +899,11 @@
     });
 
     // ---- navigation et réglages ----
+    // Le volet est en fin de panneau. Rendre le texte visible dès l'ouverture.
+    document.querySelector('.infos').addEventListener('toggle', function () {
+      if (this.open) this.scrollIntoView({ block: 'nearest' });
+    });
+
     $('btn-accueil').addEventListener('click', function () {
       Voix.debloquer();
       rentrer();
@@ -882,6 +912,7 @@
     $('btn-ouvrir-reglages').addEventListener('click', function () {
       remplirVoix();
       $('reglages').showModal();
+      $('reglages').scrollTop = 0;
     });
     $('btn-ouvrir-langue').addEventListener('click', function () {
       Voix.debloquer();
@@ -891,12 +922,15 @@
     });
     $('btn-fermer-langue').addEventListener('click', function () { $('panneau-langue').close(); });
 
-    $('btn-fermer-reglages').addEventListener('click', function () { $('reglages').close(); });
-    $('btn-vie-privee').addEventListener('click', function () {
-      $('reglages').close();
-      $('vie-privee').showModal();
+    $('reglages').addEventListener('close', function () {
+      this.querySelectorAll('details[open]').forEach(function (bloc) { bloc.open = false; });
     });
-    $('btn-fermer-vie-privee').addEventListener('click', function () { $('vie-privee').close(); });
+    $('btn-fermer-reglages').addEventListener('click', function () { $('reglages').close(); });
+    $('depart').addEventListener('change', function (e) { ecrire('depart', e.target.value); });
+    $('confort').addEventListener('change', function (e) {
+      document.documentElement.classList.toggle('doux', e.target.checked);
+      ecrire('confort', e.target.checked ? '1' : '0');
+    });
 
     $('choix-voix').addEventListener('change', function (e) {
       if (!accordVoix(e.target.value, 'principal')) { remplirVoix(); return; }
@@ -958,10 +992,14 @@
     $('btn-ouvrir-images').addEventListener('click', function () { ouvrirAjouter('picto'); });
 
     $('mot-cherche').addEventListener('input', function (e) {
+      recherche++;
+      $('resultats').replaceChildren();
+      $('note-cherche').textContent = '';
       $('vider-cherche').hidden = !e.target.value;
     });
 
     $('vider-cherche').addEventListener('click', function () {
+      recherche++;
       var ch = $('mot-cherche');
       ch.value = '';
       $('vider-cherche').hidden = true;
@@ -982,7 +1020,14 @@
     $('onglet-picto').addEventListener('click', function () { changerVue('picto'); });
     $('onglet-photo').addEventListener('click', function () { changerVue('photo'); });
     $('form-cherche').addEventListener('submit', chercherPictos);
-    $('btn-choisir-photo').addEventListener('click', function () { $('fichier-photo').click(); });
+    $('btn-choisir-photo').addEventListener('click', function () {
+      if (!$('mot-photo').value.trim()) {
+        $('note-photo').textContent = 'Écris d’abord le mot à dire.';
+        $('mot-photo').focus();
+        return;
+      }
+      $('fichier-photo').click();
+    });
     $('fichier-photo').addEventListener('change', prendrePhoto);
     $('btn-fermer-ajouter').addEventListener('click', function () {
       $('ajouter').close();
@@ -1005,7 +1050,7 @@
       if (document.querySelector('dialog[open]') || e.target.matches('input, select, textarea')) return;
       if (e.key === 'Escape' && pile.length > 1) { remonter(); e.preventDefault(); }
       if (e.key === 'Backspace') { phrase.pop(); dessinerPhrase(); e.preventDefault(); }
-      if (e.key === 'Enter' && e.ctrlKey) { $('btn-dire').click(); e.preventDefault(); }
+      if (e.key === 'Enter' && e.ctrlKey) { ($('btn-dire').hidden ? $('btn-montrer') : $('btn-dire')).click(); e.preventDefault(); }
     });
   }
 
