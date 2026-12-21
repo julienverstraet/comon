@@ -34,6 +34,22 @@
   var auditeurs = [];
   var amorcee = false;
   var journal = [];
+  var lecture = 0;
+  var annulerAttente = null;
+
+  // Le dernier appui prime, même pendant le chargement d'une traduction.
+  function reserver(annuler) {
+    lecture++;
+    if (annulerAttente) annulerAttente();
+    annulerAttente = annuler || null;
+    return lecture;
+  }
+
+  function voixDe(langue) {
+    return voix.filter(function (v) {
+      return v.lang.toLowerCase().split(/[-_]/)[0] === langue;
+    });
+  }
 
   /* iPadOS se présente comme un Mac : on le reconnaît au tactile. */
   var webkitMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -88,9 +104,10 @@
     var memo = null;
     try { memo = localStorage.getItem('comon.voix'); } catch (e) {}
     var avant = choisie;
-    choisie = voix.find(function (v) { return avant && signature(v) === signature(avant) && permise(v, 'principal'); })
-           || voix.find(function (v) { return estLocale(v) && v.voiceURI === memo; })
-           || voix.find(function (v) { return estLocale(v) && /^fr/i.test(v.lang); })
+    var fr = voixDe('fr');
+    choisie = fr.find(function (v) { return avant && signature(v) === signature(avant) && permise(v, 'principal'); })
+           || fr.find(function (v) { return estLocale(v) && v.voiceURI === memo; })
+           || fr.find(estLocale)
            || null;
     if (!choisie || estLocale(choisie)) delete accords.principal;
     previent();
@@ -114,11 +131,12 @@
     var actuelles = [];
     try { actuelles = synth.getVoices() || []; } catch (e) { return null; }
     if (actuelles.indexOf(v) >= 0) return v;
-    return actuelles.find(function (x) { return x.voiceURI === v.voiceURI; }) || null;
+    return actuelles.find(function (x) { return signature(x) === signature(v); }) || null;
   }
 
   /* Envoi réel au moteur, en contournant les pièges WebKit. */
   function parler(u, quandFini, usage) {
+    var numero = lecture;
     u.rate = vitesse;
     u.pitch = 1;
     u.onstart = function () { noter('parle'); };
@@ -141,6 +159,10 @@
     } catch (e) {}
 
     var envoyer = function () {
+      if (numero !== lecture) {
+        if (quandFini) quandFini(true);
+        return;
+      }
       var active = voixValide(u.voice);
       if (!active || signature(active) !== signature(u.voice) || !permise(active, usage)) {
         noter('voix indisponible');
@@ -163,6 +185,7 @@
   }
 
   function direAvec(texte, laVoix, quandFini, usage) {
+    reserver();
     var v = voixValide(laVoix);
     if (!texte || !v || !permise(v, usage) || signature(v) !== signature(laVoix)) {
       if (quandFini) quandFini(false);
@@ -194,11 +217,14 @@
     if (!voix.length) recharger();
   }
 
-  function taire() { if (dispo) { try { synth.cancel(); } catch (e) {} } }
+  function taire() {
+    reserver();
+    if (dispo) { try { synth.cancel(); } catch (e) {} }
+  }
 
   /* De quoi comprendre un appareil qui reste muet, sans le deviner. */
   function diagnostic() {
-    var fr = voix.filter(function (v) { return v.lang.slice(0, 2) === 'fr'; });
+    var fr = voixDe('fr');
     return {
       disponible: dispo,
       nbVoix: voix.length,
@@ -216,10 +242,13 @@
   global.Voix = {
     disponible: function () { return dispo; },
     liste: function () { return voix; },
+    voixDe: voixDe,
+    reserver: reserver,
+    estEnCours: function (numero) { return numero === lecture; },
     courante: function () { return choisie; },
     estLocale: estLocale, permise: permise, autoriser: autoriser,
     choisir: function (uri) {
-      var v = voix.find(function (x) { return x.voiceURI === uri; });
+      var v = voixDe('fr').find(function (x) { return x.voiceURI === uri; });
       if (v && permise(v, 'principal')) {
         choisie = v;
         if (!estLocale(v)) return;

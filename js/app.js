@@ -295,6 +295,7 @@
 
     // iOS n'autorise la parole que depuis un geste : on amorce ici,
     // avant l'attente réseau, sinon le message traduit reste muet.
+    var demande = Voix.reserver(majBoutonTraduire);
     Voix.amorcer();
 
     var b = $('btn-traduire');
@@ -302,7 +303,8 @@
 
     var message = phrase.slice();
     var ids = message.map(function (m) { return m.picto; }).filter(Boolean);
-    try { await Traduction.charger(ids); } catch (e) {}
+    try { await Traduction.charger(ids, code); } catch (e) {}
+    if (!Voix.estEnCours(demande)) return;
 
     // La personne a pu continuer sa phrase pendant le chargement.
     if (code !== Traduction.courante() || message.length !== phrase.length ||
@@ -638,7 +640,8 @@
   }
 
   function accordVoix(uri, usage) {
-    var v = Voix.liste().find(function (x) { return x.voiceURI === uri; });
+    var liste = usage === 'principal' ? Voix.voixDe('fr') : Traduction.voixDisponibles(usage);
+    var v = liste.find(function (x) { return x.voiceURI === uri; });
     if (uri && !v) return false;
     if (v && !Voix.estLocale(v) && !confirm(etiquetteVoix(v) +
         '\nLe fournisseur de cette voix peut recevoir les mots et les messages, y compris les légendes de photos. Évite les informations personnelles. Autoriser cette voix pour cet onglet jusqu’au rechargement ?')) return false;
@@ -660,7 +663,7 @@
 
   function remplirVoix() {
     var sel = $('choix-voix');
-    var liste = Voix.liste();
+    var liste = Voix.voixDe('fr');
     var actuelle = Voix.courante();
     sel.replaceChildren();
     sel.disabled = !liste.length;
@@ -673,7 +676,7 @@
       return;
     }
     if (!liste.length) {
-      $('note-voix').textContent = 'Aucune voix trouvée pour l\u2019instant sur cet appareil.';
+      $('note-voix').textContent = 'Aucune voix française disponible. Tu peux toujours montrer ton message.';
       return;
     }
 
@@ -793,7 +796,7 @@
     var liste = code ? Traduction.voixDisponibles(code) : [];
     var sel = $('choix-voix-langue');
     $('champ-voix-langue').hidden = !liste.length;
-    $('btn-tester-langue').hidden = !liste.length;
+    $('btn-tester-langue').hidden = !code || !Traduction.voixPour(code);
     sel.replaceChildren();
     if (!liste.length) return;
 
@@ -811,17 +814,21 @@
     });
   }
 
+  // Un exemple local évite une attente réseau et un repli sur « Bonjour » en français.
+  var salutations = {
+    ar: 'مرحبًا', bg: 'Здравейте', ca: 'Hola', cs: 'Dobrý den', de: 'Guten Tag',
+    en: 'Hello', es: 'Hola', eu: 'Kaixo', fa: 'سلام', gl: 'Ola', he: 'שלום',
+    hr: 'Dobar dan', hu: 'Jó napot', it: 'Buongiorno', ko: '안녕하세요',
+    nl: 'Goedendag', pl: 'Dzień dobry', pt: 'Olá', br: 'Olá', ro: 'Bună ziua',
+    ru: 'Здравствуйте', sl: 'Dober dan', sr: 'Добар дан', tr: 'Merhaba', zh: '你好'
+  };
+
   function ecouterVoixLangue() {
     var code = Traduction.courante();
     if (!code) return;
-    Voix.amorcer();                      // iOS : avant toute attente réseau
     var v = Traduction.voixPour(code);
-    if (!v) return;
-    Traduction.charger([6009]).then(function () {
-      Voix.direAvec(Traduction.mot(6009) || 'Bonjour', v, null, code);
-    }).catch(function () {
-      Voix.direAvec('Bonjour', v, null, code);
-    });
+    if (v) Voix.direAvec(salutations[code] || Traduction.infos(code).nom, v, null, code);
+    else Voix.taire();
   }
 
   function appliquerTaille(t) {
@@ -969,6 +976,7 @@
 
     // ---- deuxième langue ----
     $('choix-langue').addEventListener('change', function (e) {
+      Voix.taire();
       Traduction.choisir(e.target.value || null);
       if (!e.target.value) $('trad-etiquettes').checked = false;
       majNoteLangue();
@@ -1007,6 +1015,7 @@
     $('choix-voix-langue').addEventListener('change', function (e) {
       if (!accordVoix(e.target.value, Traduction.courante())) { remplirVoixLangue(); return; }
       Traduction.choisirVoix(Traduction.courante(), e.target.value || null);
+      remplirVoixLangue();
       majNoteLangue();
       etatVoix();
       ecouterVoixLangue();

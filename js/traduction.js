@@ -179,9 +179,7 @@
     code = code || langue;
     if (!code || !global.Voix) return [];
     var pref = CODE_VOIX[code] || code;
-    return Voix.liste().filter(function (v) {
-      return v.lang.slice(0, 2).toLowerCase() === pref;
-    });
+    return Voix.voixDe(pref);
   }
 
   /* Voix retenue pour une langue, choisie par l'utilisateur. */
@@ -209,7 +207,11 @@
   function voixPour(code) {
     code = code || langue;
     var liste = voixDisponibles(code), uri = memoVoix(code);
+    var region = code === 'br' ? 'pt-br' : code === 'pt' ? 'pt-pt' : null;
     return liste.find(function (v) { return uri && v.voiceURI === uri && Voix.permise(v, code); })
+      || (region && liste.find(function (v) {
+        return Voix.estLocale(v) && v.lang.toLowerCase().replace('_', '-') === region;
+      }))
       || liste.find(function (v) { return v.default && Voix.estLocale(v); })
       || liste.find(Voix.estLocale) || null;
   }

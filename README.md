@@ -20,7 +20,9 @@ comme **les mots de base** et **mes images**, ouvrent simplement une planche.
 
 Par exemple, touche **je veux**, **manger**, puis **frites**.
 
-- **Dire** lit la phrase si une voix est disponible et autorisée.
+- **Dire** lit la phrase avec la voix française choisie dans **Voix et lecture**.
+  Les mots et le test de la voix utilisent aussi cette voix. Si aucune voix
+  française n’est disponible et autorisée, utilise **Montrer**.
 - **Montrer** affiche la phrase en grand sans la prononcer. Fermer ramène
   à la même planche et garde la phrase. Pour composer en silence aussi,
   décoche « Dire chaque mot quand on appuie » dans **Voix et lecture**.
@@ -122,7 +124,10 @@ ensuite.
 
 Tu peux aussi **choisir la voix** de la deuxième langue : un appareil en propose
 souvent plusieurs, de qualités très différentes. Le bouton « Écouter cette voix »
-permet d'essayer avant de décider.
+fait entendre une salutation dans cette langue, même hors connexion avec une
+voix locale. Le bouton de langue (par exemple **EN**) et le bandeau de
+traduction utilisent cette voix. Tu peux revenir à **Dire** à tout moment.
+Une traduction encore en attente ne coupera pas ta lecture en français.
 
 ## Vie privée
 

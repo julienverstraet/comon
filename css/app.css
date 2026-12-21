@@ -1213,6 +1213,7 @@ html[data-taille="grand"] .grille:not([data-dense]) .mot-trad { font-size: 15px;
 .section[open] > summary { margin-bottom: 8px; }
 .section p, .ajout span, .resultat { overflow-wrap: anywhere; }
 .panneau .note:empty { display: none; }
+#panneau-langue .note-douce { margin-top: 14px; }
 .onglet { padding: 8px 4px; min-width: 0; font-size: 15px; }
 .resultat:disabled { border-color: var(--oui); background: var(--rgpd-fond); color: var(--rgpd-texte); cursor: default; }
 #ajouter .actions-reglages, #reglages .actions-reglages {
