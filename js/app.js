@@ -899,10 +899,6 @@
     });
 
     // ---- navigation et réglages ----
-    // Le volet est en fin de panneau. Rendre le texte visible dès l'ouverture.
-    document.querySelector('.infos').addEventListener('toggle', function () {
-      if (this.open) this.scrollIntoView({ block: 'nearest' });
-    });
 
     $('btn-accueil').addEventListener('click', function () {
       Voix.debloquer();
